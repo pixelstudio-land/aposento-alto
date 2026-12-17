@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Morada da Paz — Leituras, Silêncio e Sabedoria para Cada Tradição</title>
+  <meta name="description" content="Um espaço gratuito, sereno e respeitoso para diferentes tradições espirituais. Cada caminho preserva seus termos, textos autênticos e estética própria.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://aposentoalto.com.br/morada/">
+
+  <!-- Open Graph / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aposentoalto.com.br/morada/">
+  <meta property="og:site_name" content="Morada da Paz">
+  <meta property="og:title" content="Morada da Paz — Um lugar de silêncio para cada tradição">
+  <meta property="og:description" content="Espaço gratuito e livre de ruído onde cada tradição preserva seus textos, linguagem e identidade.">
+  <meta name="theme-color" content="#14181D">
+
+  <!-- Fonts: Cormorant Garamond (editorial serif) + Instrument Sans (humanist clean) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Favicon & PWA -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Morada da Paz",
+    "url": "https://aposentoalto.com.br/morada/",
+    "description": "Santuário digital gratuito multi-tradições com textos autênticos, silêncio guiado, diário privado e círculo de intenções.",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "All",
+    "inLanguage": "pt-BR",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- TELA DE ENTRADA: GRADE ARQUITETÔNICA 4x2 + FAIXA CRISTÃ -->
+  <div class="chooser-overlay" id="chooser-overlay" role="dialog" aria-modal="true" aria-labelledby="chooser-title">
+    <div class="chooser-inner">
+      <div class="chooser-head">
+        <div>
+          <p class="chooser-kicker">Morada da Paz</p>
+          <h1 class="chooser-title" id="chooser-title">Um lugar de silêncio,<br><em>cada qual na sua língua.</em></h1>
+        </div>
+        <p class="chooser-subtitle">Escolha sua tradição. Todo o espaço — termos, leituras, emblema e atmosfera — se molda com respeito ao seu caminho.</p>
+      </div>
+
+      <div class="tradition-grid" id="tradition-grid"></div>
+      <div id="christian-strip-slot"></div>
+
+      <div style="margin-top:20px; text-align:right;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-chooser" style="display:none;" onclick="closeChooser()">Voltar à leitura</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#inicio" class="brand-link" onclick="switchView('inicio'); return false;">
+        <span class="brand-emblem" id="header-emblem"></span>
+        <span>Morada da <span class="brand-accent">Paz</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button type="button" class="nav-btn active" data-view="inicio" onclick="switchView('inicio')">Início</button>
+        <button type="button" class="nav-btn" data-view="silencio" onclick="switchView('silencio')">Silêncio</button>
+        <button type="button" class="nav-btn" data-view="diario" onclick="switchView('diario')">Diário</button>
+        <button type="button" class="nav-btn" data-view="circulo" onclick="switchView('circulo')">Círculo</button>
+        <button type="button" class="nav-btn" data-view="apoiar" onclick="switchView('apoiar')">Apoiar</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="tradition-switch" onclick="openChooser()" title="Trocar tradição">
+          <span id="active-tradition-label">Espiritualidade</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button type="button" class="btn btn-primary header-guided-btn" id="btn-header-guided" onclick="openGuidedModal()">Pausa Guiada</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- VIEW 1: INÍCIO — PÁGINA DE LIVRO ABERTA -->
+      <section class="view-pane active" id="view-inicio">
+        <div class="reading-stage">
+          <p class="reading-greeting" id="hero-greeting"></p>
+          <span class="eyebrow" id="word-badge">Sabedoria</span>
+
+          <div class="reading-emblem" id="word-emblem"></div>
+
+          <blockquote class="reading-quote" id="word-text"></blockquote>
+          <div class="hairline"></div>
+          <cite class="reading-ref" id="word-ref"></cite>
+
+          <div class="reading-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-generate-card" onclick="generateStoryCard()">
+              Salvar Card 9:16
+            </button>
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="shareWhatsApp()">
+              WhatsApp
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shareTeaching()">Compartilhar</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="nextTeaching()">Outra leitura →</button>
+          </div>
+
+          <div class="category-tabs" id="cat-tabs" role="tablist" aria-label="Filtrar por tema">
+            <button type="button" class="cat-btn active" data-cat="todos" onclick="filterTeachings('todos', this)">Todas</button>
+            <button type="button" class="cat-btn" data-cat="paz" onclick="filterTeachings('paz', this)">Paz</button>
+            <button type="button" class="cat-btn" data-cat="forca" onclick="filterTeachings('forca', this)">Força</button>
+            <button type="button" class="cat-btn" data-cat="cura" onclick="filterTeachings('cura', this)">Cura</button>
+            <button type="button" class="cat-btn" data-cat="amor" onclick="filterTeachings('amor', this)">Amor &amp; Caridade</button>
+            <button type="button" class="cat-btn" data-cat="sabedoria" onclick="filterTeachings('sabedoria', this)">Sabedoria</button>
+          </div>
+        </div>
+
+        <div class="rooms-ledger">
+          <button type="button" class="ledger-cell" onclick="switchView('silencio')">
+            <span class="ledger-num">01</span>
+            <h3 id="quick-timer-title">Silêncio</h3>
+            <p id="quick-timer-desc">Temporizador sereno, som ambiente sutil e contador de prática.</p>
+            <span class="ledger-arrow">Abrir →</span>
+          </button>
+          <button type="button" class="ledger-cell" onclick="switchView('diario')">
+            <span class="ledger-num">02</span>
+            <h3 id="quick-journal-title">Diário</h3>
+            <p id="quick-journal-desc">Anotações privadas salvas apenas no seu aparelho, com PDF.</p>
+            <span class="ledger-arrow">Escrever →</span>
+          </button>
+          <button type="button" class="ledger-cell" onclick="switchView('circulo')">
+            <span class="ledger-num">03</span>
+            <h3 id="quick-wall-title">Círculo</h3>
+            <p id="quick-wall-desc">Intenções reunidas por tradição ou em círculo aberto de paz.</p>
+            <span class="ledger-arrow">Participar →</span>
+          </button>
+          <button type="button" class="ledger-cell" onclick="openGuidedModal()">
+            <span class="ledger-num">04</span>
+            <h3 id="quick-guided-title">Pausa Guiada</h3>
+            <p>Três passos calmos: respiração, leitura do dia e intenção.</p>
+            <span class="ledger-arrow">Iniciar →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SILÊNCIO / TIMER SVG / TASBIH-JAPA -->
+      <section class="view-pane" id="view-silencio">
+        <div class="section-header">
+          <span class="eyebrow" id="timer-badge">Silêncio</span>
+          <h2 class="section-title" id="timer-title">Momento de Silêncio</h2>
+          <p class="section-subtitle" id="timer-subtitle"></p>
+        </div>
+
+        <div class="silence-grid">
+          <div class="panel timer-panel">
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="setTimerMinutes(3, this)">3 min</button>
+              <button type="button" class="preset-btn active" onclick="setTimerMinutes(5, this)">5 min</button>
+              <button type="button" class="preset-btn" onclick="setTimerMinutes(10, this)">10 min</button>
+              <button type="button" class="preset-btn" onclick="setTimerMinutes(15, this)">15 min</button>
+              <button type="button" class="preset-btn" onclick="setTimerMinutes(30, this)">30 min</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="timer-ring-track" cx="110" cy="110" r="102"></circle>
+                <circle class="timer-ring-progress" id="timer-progress-circle" cx="110" cy="110" r="102" stroke-dasharray="640.88" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="timer-ring-inner">
+                <div class="timer-display" id="timer-display">05:00</div>
+                <div class="timer-state" id="timer-state">Pronto</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetTimer()">Reiniciar</button>
+              <button type="button" class="btn btn-primary" id="btn-timer-toggle" onclick="toggleTimer()">Iniciar</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-audio-toggle" onclick="toggleAudio()">Som ligado</button>
+            </div>
+
+            <div class="sound-box">
+              <div class="sound-row">
+                <span>Ambiência sonora</span>
+                <label style="display:inline-flex; align-items:center; gap:8px;">
+                  Volume
+                  <input type="range" id="volume-slider" min="0" max="100" value="55" oninput="updateVolume(this.value)">
+                </label>
+              </div>
+              <div class="sound-presets">
+                <button type="button" class="sound-btn active" onclick="selectSound('harmonia', this)">Harmonia Suave</button>
+                <button type="button" class="sound-btn" onclick="selectSound('tigela', this)">Sino / Tigela</button>
+                <button type="button" class="sound-btn" onclick="selectSound('aguas', this)">Águas Serenas</button>
+                <button type="button" class="sound-btn" onclick="selectSound('silencio', this)">Silêncio Absoluto</button>
+              </div>
+            </div>
+            <p class="section-subtitle" id="ambient-note" style="font-family:var(--font-display); font-style:italic; font-size:1.05rem;"></p>
+          </div>
+
+          <div class="panel counter-panel">
+            <span class="eyebrow">Prática Contínua</span>
+            <h3 style="font-family:var(--font-display); font-size:1.8rem; font-weight:500;" id="counter-title">Respirações Calmas</h3>
+            <p class="section-subtitle" style="font-size:0.86rem;" id="counter-subtitle"></p>
+
+            <button type="button" class="counter-btn" onclick="incrementCounter()" aria-label="Contar repetição">
+              <span id="counter-value">0</span>
+              <small id="counter-target">/ 7</small>
+            </button>
+
+            <p class="counter-phrase" id="counter-phrase"></p>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="cycleCounterPhrase()">Próxima frase</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="resetCounter()">Zerar</button>
+            </div>
+            <p style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Constância: <strong id="streak-text" style="color:var(--accent-light);">0 dias</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DIÁRIO PRIVADO -->
+      <section class="view-pane" id="view-diario">
+        <div class="section-header">
+          <span class="eyebrow" id="journal-badge">Diário</span>
+          <h2 class="section-title" id="journal-title">Caderno Pessoal</h2>
+          <p class="section-subtitle" id="journal-subtitle"></p>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="panel">
+            <h3 class="panel-heading">Novo registro</h3>
+            <div class="form-group">
+              <label for="journal-title-input">Título / Intenção</label>
+              <input type="text" id="journal-title-input" class="form-input" placeholder="Ex: Gratidão de hoje">
+            </div>
+            <div class="form-group">
+              <label for="journal-text-input">Sua reflexão</label>
+              <textarea id="journal-text-input" class="form-textarea" rows="6" placeholder="Escreva com calma e privacidade..."></textarea>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="btn-journal-save" onclick="saveJournalEntry()">Guardar no meu caderno</button>
+            <p class="feedback" id="journal-feedback"></p>
+          </div>
+
+          <div class="panel">
+            <div class="list-header">
+              <h3>Registros <span class="count-text" id="journal-count">0</span></h3>
+              <button type="button" class="btn btn-outline btn-sm" onclick="printJournal()">Exportar PDF</button>
+            </div>
+            <div class="entry-list" id="journal-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CÍRCULO DE INTENÇÕES -->
+      <section class="view-pane" id="view-circulo">
+        <div class="section-header">
+          <span class="eyebrow" id="wall-badge">Círculo</span>
+          <h2 class="section-title" id="wall-title">Intenções &amp; Apoio Mútuo</h2>
+          <p class="section-subtitle" id="wall-subtitle"></p>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="panel">
+            <h3 class="panel-heading">Compartilhar intenção</h3>
+            <div class="form-group">
+              <label for="wall-name">Seu nome (opcional)</label>
+              <input type="text" id="wall-name" class="form-input" maxlength="60" placeholder="Ex: Anônimo">
+            </div>
+            <div class="form-group">
+              <label for="wall-theme">Tema</label>
+              <select id="wall-theme" class="form-select">
+                <option value="Paz">Paz e Equilíbrio</option>
+                <option value="Saúde">Saúde e Cura</option>
+                <option value="Família">Família e Lar</option>
+                <option value="Gratidão">Gratidão</option>
+                <option value="Caminhos">Trabalho e Caminhos</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="wall-text">Sua intenção</label>
+              <textarea id="wall-text" class="form-textarea" rows="4" maxlength="500" placeholder="Escreva com respeito..."></textarea>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="btn-wall-publish" onclick="saveIntention()">Publicar intenção</button>
+            <p class="feedback" id="wall-feedback"></p>
+          </div>
+
+          <div class="panel">
+            <div class="list-header">
+              <h3>Mural <span class="count-text" id="wall-count">0</span></h3>
+              <div class="scope-tabs">
+                <button type="button" class="scope-btn active" id="filter-own" onclick="setWallScope('own')">Minha tradição</button>
+                <button type="button" class="scope-btn" id="filter-all" onclick="setWallScope('all')">Todas</button>
+              </div>
+            </div>
+            <div class="entry-list" id="wall-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: APOIAR -->
+      <section class="view-pane" id="view-apoiar">
+        <div class="panel support-wrap">
+          <span class="eyebrow">Apoio Voluntário</span>
+          <h2 class="section-title" id="support-title">Apoie a Morada da Paz</h2>
+          <p class="section-subtitle">A Morada da Paz é gratuita, aberta a todas as tradições e livre de anúncios invasivos. Sua contribuição voluntária ajuda a manter o site online.</p>
+
+          <div class="pix-tabs" role="tablist">
+            <button type="button" class="pix-tab-btn active" data-tab="cnpj" onclick="switchPixTab('cnpj')">Pix Direto (CNPJ)</button>
+            <button type="button" class="pix-tab-btn" data-tab="mp" onclick="switchPixTab('mp')">Pix QR Code (Mercado Pago)</button>
+          </div>
+
+          <div class="pix-pane active" id="pix-pane-cnpj">
+            <p style="font-size:0.84rem; color:var(--text-sub);">Chave Pix (CNPJ) — Julio Cesar Cardone</p>
+            <div class="pix-key">53.315.364/0001-27</div>
+            <div>
+              <button type="button" class="btn btn-primary" id="btn-copy-cnpj" onclick="copyCnpjPix()">Copiar Chave Pix</button>
+            </div>
+            <p class="feedback" id="cnpj-feedback"></p>
+          </div>
+
+          <div class="pix-pane" id="pix-pane-mp">
+            <div id="mp-form">
+              <p style="font-size:0.88rem; color:var(--text-sub);">Escolha um valor abaixo ou digite o valor que você deseja doar para ajudar a manter o site online:</p>
+              <div class="amount-grid">
+                <button type="button" class="amount-btn" data-amount="1" onclick="selectMpAmount(1, this)">R$ 1</button>
+                <button type="button" class="amount-btn active" data-amount="5" onclick="selectMpAmount(5, this)">R$ 5</button>
+                <button type="button" class="amount-btn" data-amount="10" onclick="selectMpAmount(10, this)">R$ 10</button>
+                <button type="button" class="amount-btn" data-amount="20" onclick="selectMpAmount(20, this)">R$ 20</button>
+              </div>
+              <div class="form-group">
+                <label for="mp-amount">Ou digite outro valor (R$)</label>
+                <input type="number" id="mp-amount" class="form-input" min="1" step="0.50" value="5" oninput="syncMpAmount(this.value)">
+              </div>
+              <div class="form-group">
+                <label for="mp-name">Seu nome (opcional)</label>
+                <input type="text" id="mp-name" class="form-input" maxlength="80" placeholder="Ex: Anônimo">
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btn-mp-create" onclick="createMpPix()">Gerar QR Code Pix</button>
+              <p class="feedback" id="mp-feedback"></p>
+            </div>
+
+            <div id="mp-result" style="display:none;">
+              <p>Contribuição de <strong id="mp-result-amount" style="color:var(--accent-light);">R$ 5,00</strong></p>
+              <img id="mp-qr-img" class="mp-qr-img" alt="QR Code Pix">
+              <textarea id="mp-code-text" class="form-textarea" rows="3" readonly style="font-family:monospace; font-size:0.75rem;"></textarea>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-mp" onclick="copyMpCode()">Copiar Código Pix</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetMp()">Alterar valor</button>
+              </div>
+              <p id="mp-status" style="margin-top:12px; font-size:0.82rem; color:var(--accent-light);">Aguardando confirmação automática...</p>
+            </div>
+
+            <div id="mp-success" style="display:none; padding:12px 0;">
+              <h3 style="font-family:var(--font-display); font-size:1.85rem; font-weight:500; color:var(--accent-light);">Contribuição Confirmada</h3>
+              <p id="mp-success-msg" style="font-size:0.9rem; color:var(--text-sub); margin:8px 0 16px;">Muito obrigado por ajudar a manter este espaço gratuito e acolhedor.</p>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetMp()">Fazer outra contribuição</button>
+            </div>
+          </div>
+
+          <p class="support-quote">
+            <em id="support-verse"></em>
+            <span id="support-ref"></span>
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Morada da Paz — Espaço aberto e gratuito para todas as tradições &nbsp;·&nbsp;
+      <a href="https://aposentoalto.com.br/?utm_source=morada_da_paz&utm_medium=footer&utm_campaign=cristianismo">Portal Cristão (Aposento Alto)</a>
+    </p>
+  </footer>
+
+  <!-- BARRA MOBILE -->
+  <nav class="mobile-bar" aria-label="Navegação inferior">
+    <button type="button" class="mobile-tab active" data-view="inicio" onclick="switchView('inicio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Início</span>
+    </button>
+    <button type="button" class="mobile-tab" data-view="silencio" onclick="switchView('silencio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+      <span>Silêncio</span>
+    </button>
+    <button type="button" class="mobile-tab" data-view="diario" onclick="switchView('diario')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Diário</span>
+    </button>
+    <button type="button" class="mobile-tab" data-view="circulo" onclick="switchView('circulo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 20c0-2.5 1.8-4.6 4.2-5"/></svg>
+      <span>Círculo</span>
+    </button>
+    <button type="button" class="mobile-tab" data-view="apoiar" onclick="switchView('apoiar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-4 5 5 0 0 1 9 4c-2 4.5-9 9-9 9z"/></svg>
+      <span>Apoiar</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: PAUSA GUIADA -->
+  <div class="modal-overlay" id="guided-overlay" role="dialog" aria-modal="true" aria-labelledby="guided-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeGuidedModal()" aria-label="Fechar">&#x2715;</button>
+      <span class="eyebrow" id="guided-step-badge">Etapa 1 de 3</span>
+
+      <div class="modal-pane active" id="guided-pane-1">
+        <h2 class="section-title" id="guided-title" style="font-size:2.1rem;">Respire com calma</h2>
+        <div class="breath-circle" id="breath-circle">Inspire...</div>
+        <p class="section-subtitle" style="margin-bottom:22px;">Solte os ombros e desacelere o ritmo por alguns instantes.</p>
+        <button type="button" class="btn btn-primary" onclick="goGuidedStep(2)">Próxima etapa</button>
+      </div>
+
+      <div class="modal-pane" id="guided-pane-2">
+        <h2 class="section-title" style="font-size:2.1rem;">Palavra para hoje</h2>
+        <blockquote class="reading-quote" id="guided-word" style="font-size:1.55rem; margin:18px 0 8px;"></blockquote>
+        <div class="hairline"></div>
+        <cite class="reading-ref" id="guided-word-ref"></cite>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="goGuidedStep(1)">Voltar</button>
+          <button type="button" class="btn btn-primary" id="btn-guided-go3" onclick="goGuidedStep(3)">Ir ao silêncio</button>
+        </div>
+      </div>
+
+      <div class="modal-pane" id="guided-pane-3">
+        <h2 class="section-title" style="font-size:2.1rem;">Intenção e Quietude</h2>
+        <p class="section-subtitle" id="guided-prayer" style="font-family:var(--font-display); font-style:italic; font-size:1.25rem; margin:20px 0 26px;"></p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="goGuidedStep(2)">Voltar</button>
+          <button type="button" class="btn btn-primary" id="btn-guided-finish" onclick="finishGuided()">Concluir prática</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="traditions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

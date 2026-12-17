@@ -1,0 +1,18 @@
+{
+  "name": "Morada da Paz",
+  "short_name": "Morada",
+  "description": "Santuário digital multi-tradições de oração, silêncio, sabedoria e gratidão.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#14181D",
+  "theme_color": "#14181D",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
