@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /painel-interno-aa73.html
+Disallow: /supabase/
 
 Sitemap: https://aposentoalto.com.br/sitemap.xml

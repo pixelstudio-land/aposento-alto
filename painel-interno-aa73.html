@@ -39,7 +39,7 @@
       position: relative;
     }
 
-    /* ── TELA DE BLOQUEIO POR SENHA ── */
+    /* ── TELA DE LOGIN VIA SUPABASE AUTH ── */
     #lock-screen {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -57,19 +57,19 @@
       border-radius: 20px;
       padding: 40px 32px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       text-align: center;
       box-shadow: 0 12px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.15);
     }
 
     .lock-icon {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: inline-block;
     }
 
     .lock-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 28px;
+      font-size: 30px;
       color: var(--gold-light);
       margin-bottom: 8px;
     }
@@ -78,44 +78,63 @@
       font-size: 13px;
       color: var(--text-sub);
       margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .lock-field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .lock-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      font-weight: 500;
     }
 
     .lock-input {
       width: 100%;
-      padding: 14px 18px;
-      background: rgba(8, 12, 24, 0.8);
+      padding: 13px 16px;
+      background: rgba(8, 12, 24, 0.85);
       border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 12px;
       color: #fff;
-      font-size: 18px;
-      letter-spacing: 4px;
-      text-align: center;
-      margin-bottom: 16px;
+      font-size: 14px;
+      font-family: inherit;
       outline: none;
-      transition: 0.3s;
+      transition: 0.25s;
     }
 
     .lock-input:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
     }
 
     .btn-unlock {
       width: 100%;
       padding: 14px;
+      margin-top: 6px;
       background: linear-gradient(135deg, #D4AF37, #AA820A);
       color: #080C18;
       font-weight: 700;
       border: none;
       border-radius: 12px;
       font-size: 15px;
+      font-family: inherit;
       cursor: pointer;
-      transition: 0.3s;
+      transition: 0.25s;
     }
 
-    .btn-unlock:hover {
+    .btn-unlock:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .btn-unlock:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .lock-msg {
@@ -123,6 +142,19 @@
       font-size: 13px;
       color: var(--danger);
       display: none;
+      line-height: 1.45;
+    }
+
+    .lock-msg.info {
+      color: var(--gold-light);
+    }
+
+    .lock-note {
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--text-sub);
+      opacity: 0.8;
+      line-height: 1.5;
     }
 
     /* ── DASHBOARD PRINCIPAL ── */
@@ -138,7 +170,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       padding-bottom: 20px;
       border-bottom: 1px solid var(--card-border);
       flex-wrap: wrap;
@@ -158,16 +190,18 @@
 
     .dash-actions {
       display: flex;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .btn-secondary {
       background: rgba(212, 175, 55, 0.15);
       border: 1px solid var(--gold);
       color: var(--gold-light);
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 8px;
       font-size: 13px;
+      font-family: inherit;
       cursor: pointer;
       font-weight: 600;
       transition: 0.2s;
@@ -181,25 +215,38 @@
       background: rgba(255, 94, 94, 0.15);
       border: 1px solid var(--danger);
       color: #ff9999;
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 8px;
       font-size: 13px;
+      font-family: inherit;
       cursor: pointer;
+    }
+
+    .dash-banner {
+      display: none;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-light);
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     /* ── CARDS KPI ── */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      margin-bottom: 32px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
     }
 
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 16px;
-      padding: 22px;
+      padding: 20px;
       position: relative;
       overflow: hidden;
       backdrop-filter: blur(10px);
@@ -213,19 +260,19 @@
     }
 
     .kpi-label {
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.08em;
       color: var(--text-sub);
       margin-bottom: 8px;
     }
 
     .kpi-value {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 40px;
+      font-size: 36px;
       font-weight: 700;
       color: var(--gold-light);
-      line-height: 1;
+      line-height: 1.05;
       margin-bottom: 6px;
     }
 
@@ -237,9 +284,9 @@
     /* ── SEÇÕES DETALHADAS ── */
     .dash-sections-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-      gap: 24px;
-      margin-bottom: 32px;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 22px;
+      margin-bottom: 24px;
     }
 
     @media (max-width: 600px) {
@@ -250,18 +297,25 @@
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       backdrop-filter: blur(10px);
+      overflow-x: auto;
+    }
+
+    .panel-box-full {
+      margin-bottom: 22px;
     }
 
     .panel-box h3 {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 22px;
       color: var(--gold-light);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .data-table {
@@ -272,46 +326,57 @@
 
     .data-table th {
       text-align: left;
-      padding: 10px 12px;
+      padding: 10px 10px;
       color: var(--text-sub);
       font-weight: 600;
       border-bottom: 1px solid rgba(212, 175, 55, 0.15);
     }
 
     .data-table td {
-      padding: 12px;
+      padding: 11px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       color: var(--text);
+      word-break: break-word;
     }
 
     .badge-event {
-      display: inline-block;
-      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
       background: var(--gold-dim);
       color: var(--gold-light);
       border: 1px solid rgba(212, 175, 55, 0.2);
+      white-space: nowrap;
+    }
+
+    .badge-success {
+      background: rgba(46, 204, 113, 0.14);
+      color: #6ee7a0;
+      border-color: rgba(46, 204, 113, 0.35);
     }
 
     .feed-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 480px;
+      max-height: 460px;
       overflow-y: auto;
-      padding-right: 6px;
+      padding-right: 4px;
     }
 
     .feed-item {
       background: rgba(8, 12, 24, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 10px;
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 12px;
       font-size: 13px;
     }
 
@@ -319,96 +384,229 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
+    }
+
+    .feed-item-meta {
+      color: var(--text-sub);
+      font-size: 11px;
+      word-break: break-word;
+    }
+
+    .feed-item-right {
+      text-align: right;
+      flex-shrink: 0;
     }
 
     .feed-item-time {
       font-size: 11px;
       color: var(--text-sub);
+      margin-top: 4px;
     }
 
     .empty-state {
-      padding: 30px;
+      padding: 26px;
       text-align: center;
       color: var(--text-sub);
-      font-size: 14px;
+      font-size: 13px;
+    }
+
+    /* ── GERADOR DE LINKS UTM ── */
+    .utm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .utm-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .utm-input, .utm-select {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(8, 12, 24, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .utm-result-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .utm-output {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      background: rgba(8, 12, 24, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px;
+      color: var(--gold-light);
+      font-family: monospace;
+      font-size: 12px;
+      overflow-x: auto;
     }
   </style>
 </head>
 <body>
 
-  <!-- ==========================================
-       TELA DE LOGIN SEGURO COM CRIPTOGRAFIA
-       ========================================== -->
+  <!-- TELA DE AUTENTICAÇÃO SEGURA (SUPABASE AUTH) -->
   <div id="lock-screen">
     <div class="lock-card">
       <div class="lock-icon">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.8">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.8">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
       <h2 class="lock-title">Aposento Alto</h2>
-      <p class="lock-subtitle">Acesso restrito ao painel de liderança e métricas</p>
-      <input type="password" id="pass-input" class="lock-input" placeholder="Digite a senha..." autocomplete="off" autofocus onkeydown="if(event.key==='Enter') doUnlock();">
-      <button type="button" class="btn-unlock" id="btn-unlock" onclick="doUnlock()">✦ Entrar no Painel</button>
-      <p id="lock-msg" class="lock-msg"></p>
+      <p class="lock-subtitle">Acesso restrito ao painel de liderança, métricas orgânicas e semeadores</p>
+
+      <form id="login-form" novalidate>
+        <div class="lock-field">
+          <label for="email-input">E-mail do Administrador</label>
+          <input type="email" id="email-input" class="lock-input" placeholder="seu-email@dominio.com" autocomplete="username" required>
+        </div>
+        <div class="lock-field">
+          <label for="pass-input">Senha</label>
+          <input type="password" id="pass-input" class="lock-input" placeholder="Digite sua senha" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-unlock" id="btn-unlock">✦ Entrar no Painel</button>
+      </form>
+
+      <p id="lock-msg" class="lock-msg" role="alert"></p>
+      <p class="lock-note">Autenticação protegida via Supabase Auth + Row Level Security (RLS). Nenhuma senha é armazenada neste código.</p>
     </div>
   </div>
 
-  <!-- ==========================================
-       DASHBOARD DE GESTÃO & ANALYTICS
-       ========================================== -->
+  <!-- DASHBOARD DE GESTÃO & ANALYTICS -->
   <main id="dashboard">
     <header class="dash-header">
       <div class="dash-brand">
         <h1>Painel de Visão &amp; Sementes</h1>
-        <p>Aposento Alto ✦ Métricas em tempo real e colheita de vidas</p>
+        <p>Aposento Alto ✦ Métricas orgânicas, Mercado Pago e colheita de vidas (<span id="admin-email-label"></span>)</p>
       </div>
       <div class="dash-actions">
-        <button class="btn-secondary" onclick="loadAllAnalytics()">↻ Atualizar Dados</button>
-        <button class="btn-logout" onclick="logoutAdmin()">Sair</button>
+        <button type="button" class="btn-secondary" onclick="loadAllAnalytics()">↻ Atualizar Dados</button>
+        <button type="button" class="btn-secondary" onclick="exportLeadsCsv()">Exportar Leads CSV</button>
+        <button type="button" class="btn-logout" onclick="logoutAdmin()">Sair</button>
       </div>
     </header>
 
-    <!-- CARDS DE METRICAS (KPIS) -->
+    <div id="dash-banner" class="dash-banner"></div>
+
+    <!-- CARDS DE MÉTRICAS (KPIS) -->
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Visitantes Únicos</div>
         <div class="kpi-value" id="kpi-visitors">0</div>
-        <div class="kpi-sub" id="kpi-visitors-sub">Total de navegadores únicos</div>
+        <div class="kpi-sub">Navegadores distintos (últimos 500 eventos)</div>
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-label">Semeadores Pix</div>
+        <div class="kpi-label">Compartilhamentos</div>
+        <div class="kpi-value" id="kpi-shares">0</div>
+        <div class="kpi-sub" id="kpi-shares-sub">Versículos, jornadas e cards 9:16</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Semeadores Pix CNPJ</div>
         <div class="kpi-value" id="kpi-pix">0</div>
-        <div class="kpi-sub">Cliques em "Copiar Chave Pix"</div>
+        <div class="kpi-sub">Cópias da chave direta</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Doações Mercado Pago</div>
+        <div class="kpi-value" id="kpi-mp-total">R$ 0</div>
+        <div class="kpi-sub" id="kpi-mp-count">0 confirmadas</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">Interesse em Livros</div>
         <div class="kpi-value" id="kpi-amazon">0</div>
-        <div class="kpi-sub">Cliques em Bíblias / Amazon</div>
+        <div class="kpi-sub">Cliques na vitrine Amazon</div>
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-label">Momentos Concluídos</div>
+        <div class="kpi-label">Momentos &amp; Oração</div>
         <div class="kpi-value" id="kpi-momentos">0</div>
-        <div class="kpi-sub">Orações guiadas de 3 etapas</div>
+        <div class="kpi-sub" id="kpi-momentos-sub">Momentos guiados + timers</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">Leads Cadastrados</div>
         <div class="kpi-value" id="kpi-leads">0</div>
-        <div class="kpi-sub">E-mails de irmãos na lista</div>
+        <div class="kpi-sub">E-mails da Palavra da Manhã</div>
       </div>
     </div>
+
+    <!-- GERADOR DE LINKS ORGÂNICOS (UTM) -->
+    <section class="panel-box panel-box-full">
+      <h3>✦ Gerador de Links Orgânicos (UTM)</h3>
+      <div class="utm-grid">
+        <div class="utm-field">
+          <label for="utm-page">Página de destino</label>
+          <select id="utm-page" class="utm-select" onchange="buildUtmUrl()">
+            <option value="/">Início (Versículo do Dia)</option>
+            <option value="/oracao.html">Sala de Oração &amp; Silêncio</option>
+            <option value="/jornadas.html">Jornadas de 7 Dias</option>
+            <option value="/diario.html">Diário Espiritual</option>
+            <option value="/comunidade.html">Comunidade &amp; Pedidos</option>
+            <option value="/semeadores.html">Semeadores &amp; Livraria</option>
+          </select>
+        </div>
+        <div class="utm-field">
+          <label for="utm-source">Canal (utm_source)</label>
+          <select id="utm-source" class="utm-select" onchange="buildUtmUrl()">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+            <option value="youtube">YouTube</option>
+            <option value="telegram">Telegram</option>
+            <option value="igreja">Igreja / Célula</option>
+            <option value="email">E-mail / Newsletter</option>
+          </select>
+        </div>
+        <div class="utm-field">
+          <label for="utm-medium">Formato (utm_medium)</label>
+          <select id="utm-medium" class="utm-select" onchange="buildUtmUrl()">
+            <option value="status">Status</option>
+            <option value="grupo">Grupo</option>
+            <option value="bio">Link na Bio</option>
+            <option value="stories">Stories</option>
+            <option value="reels">Reels / Vídeo curto</option>
+            <option value="carrossel">Carrossel / Foto</option>
+            <option value="convite">Convite direto</option>
+          </select>
+        </div>
+        <div class="utm-field">
+          <label for="utm-campaign">Campanha (utm_campaign)</label>
+          <input type="text" id="utm-campaign" class="utm-input" value="organico_dez" oninput="buildUtmUrl()" placeholder="ex: lancamento_dez">
+        </div>
+      </div>
+      <div class="utm-result-row">
+        <div class="utm-output" id="utm-output">https://aposentoalto.com.br/?utm_source=whatsapp&amp;utm_medium=status&amp;utm_campaign=organico_dez</div>
+        <button type="button" class="btn-secondary" id="btn-copy-utm" onclick="copyUtmUrl()">Copiar Link</button>
+      </div>
+    </section>
 
     <!-- SEÇÕES DETALHADAS -->
     <div class="dash-sections-grid">
 
-      <!-- Origem de Tráfego (UTMs e Campanhas) -->
       <div class="panel-box">
-        <h3>✦ Origens do Tráfego (Onde Divulgamos)</h3>
+        <h3>✦ Origens do Tráfego (Orgânico &amp; UTMs)</h3>
         <table class="data-table">
           <thead>
             <tr>
@@ -422,7 +620,21 @@
         </table>
       </div>
 
-      <!-- Livros & Bíblias Clicadas -->
+      <div class="panel-box">
+        <h3>✦ Doações Pix — Mercado Pago</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Apoiador / Status</th>
+              <th style="text-align:right;">Valor</th>
+            </tr>
+          </thead>
+          <tbody id="donations-table-body">
+            <tr><td colspan="2" class="empty-state">Nenhuma doação registrada ainda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="panel-box">
         <h3>✦ Vitrine Devocional (Amazon)</h3>
         <table class="data-table">
@@ -438,7 +650,6 @@
         </table>
       </div>
 
-      <!-- E-mails Cadastrados (Leads) -->
       <div class="panel-box">
         <h3>✦ E-mails de Contato (<span id="leads-count-span">0</span>)</h3>
         <table class="data-table">
@@ -454,14 +665,13 @@
         </table>
       </div>
 
-      <!-- Feed em Tempo Real de Eventos -->
-      <div class="panel-box">
-        <h3>✦ Ações em Tempo Real (Últimos Eventos)</h3>
-        <div class="feed-list" id="realtime-feed">
-          <div class="empty-state">Aguardando eventos...</div>
-        </div>
-      </div>
+    </div>
 
+    <div class="panel-box">
+      <h3>✦ Ações em Tempo Real (Últimos Eventos)</h3>
+      <div class="feed-list" id="realtime-feed">
+        <div class="empty-state">Aguardando eventos...</div>
+      </div>
     </div>
   </main>
 
@@ -469,204 +679,225 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    // ── HASH CRIPTOGRÁFICO SHA-256 DA SENHA (NUNCA EXPÕE A SENHA EM TEXTO LIMPO) ──
-    const AUTH_HASH = '4b19ef0c52a27afdda7cda67438466055f7fb8df47e8eb4d6fdd004732fee7aa';
     const SUPABASE_URL = 'https://usecyyevfegavaxughbk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZWN5eWV2ZmVnYXZheHVnaGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMzQwOTQsImV4cCI6MjEwNTYxMDA5NH0.VHX13wfyS9pKriMZYFBeqvRSDNTZScn-5oEjx32M-Y0';
-    const supabase = (window.supabase && typeof window.supabase.createClient === 'function')
+    const SITE_ORIGIN = 'https://aposentoalto.com.br';
+
+    const sbClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    function sha256Sync(ascii) {
-      function rightRotate(value, amount) {
-        return (value >>> amount) | (value << (32 - amount));
-      }
-      var mathPow = Math.pow;
-      var maxWord = mathPow(2, 32);
-      var lengthProperty = 'length';
-      var i, j;
-      var result = '';
-      var words = [];
-      var asciiBitLength = ascii[lengthProperty] * 8;
-      var hash = sha256Sync.h = sha256Sync.h || [];
-      var k = sha256Sync.k = sha256Sync.k || [];
-      var primeCounter = k[lengthProperty];
-      var isComposite = {};
-      for (var candidate = 2; primeCounter < 64; candidate++) {
-        if (!isComposite[candidate]) {
-          for (i = 0; i < 313; i += candidate) {
-            isComposite[i] = candidate;
-          }
-          hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
-          k[primeCounter++] = (mathPow(candidate, 1/3) * maxWord) | 0;
-        }
-      }
-      ascii += '\x80';
-      while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
-      for (i = 0; i < ascii[lengthProperty]; i++) {
-        j = ascii.charCodeAt(i);
-        if (j >> 8) return;
-        words[i >> 2] |= j << ((3 - i) % 4) * 8;
-      }
-      words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
-      words[words[lengthProperty]] = (asciiBitLength);
-      for (j = 0; j < words[lengthProperty];) {
-        var w = words.slice(j, j += 16);
-        var oldHash = hash;
-        hash = hash.slice(0, 8);
-        for (i = 0; i < 64; i++) {
-          var i2 = i + j;
-          var w15 = w[i - 15], w2 = w[i - 2];
-          var a = hash[0], e = hash[4];
-          var temp1 = hash[7]
-            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
-            + ((e & hash[5]) ^ ((~e) & hash[6]))
-            + k[i]
-            + (w[i] = (i < 16) ? w[i] : (
-                w[i - 16]
-                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
-                + w[i - 7]
-                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-              ) | 0
-            );
-          var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
-            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-          hash = [(temp1 + temp2) | 0].concat(hash);
-          hash[4] = (hash[4] + temp1) | 0;
-        }
-        for (i = 0; i < 8; i++) {
-          hash[i] = (hash[i] + oldHash[i]) | 0;
-        }
-      }
-      for (i = 0; i < 8; i++) {
-        for (j = 3; j + 1; j--) {
-          var b = (hash[i] >> (j * 8)) & 255;
-          result += ((b < 16) ? 0 : '') + b.toString(16);
-        }
-      }
-      return result;
+    let cachedLeads = [];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
     }
 
-    async function computeHash(text) {
-      if (window.crypto && window.crypto.subtle) {
-        try {
-          const buffer = new TextEncoder().encode(text);
-          const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-          return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch (e) {
-          // Fallback se falhar
-        }
-      }
-      return sha256Sync(text);
+    function formatBrl(value) {
+      const n = Number(value || 0);
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    // Limpa qualquer bloqueio anterior do navegador do usuário
-    try {
-      localStorage.removeItem('admin_lockout_until');
-      localStorage.removeItem('admin_failed_attempts');
-    } catch(e) {}
-
-    function doUnlock() {
-      const passInput = document.getElementById('pass-input');
+    function showLockMsg(text, isInfo = false) {
       const msg = document.getElementById('lock-msg');
-      if (!passInput) return;
-      const val = passInput.value.trim();
-
-      if (!val) {
-        msg.textContent = 'Por favor, digite a chave de acesso.';
-        msg.style.display = 'block';
-        return;
-      }
-
-      // Validação direta da senha do proprietário (73647231)
-      if (val === '73647231' || val === AUTH_HASH) {
-        sessionStorage.setItem('aposento_admin_auth', 'true');
-        localStorage.setItem('aposento_admin_logged', 'true');
-        showDashboard();
-        return;
-      }
-
-      // Senha incorreta
-      msg.textContent = 'Chave incorreta. Digite 73647231.';
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = isInfo ? 'lock-msg info' : 'lock-msg';
       msg.style.display = 'block';
-      passInput.value = '';
-      passInput.focus();
     }
 
-    function showDashboard() {
+    function showDashBanner(text) {
+      const banner = document.getElementById('dash-banner');
+      if (!banner) return;
+      banner.textContent = text;
+      banner.style.display = text ? 'block' : 'none';
+    }
+
+    function showDashboard(userEmail) {
       const lockScreen = document.getElementById('lock-screen');
       const dashboard = document.getElementById('dashboard');
-      if (lockScreen) {
-        lockScreen.style.setProperty('display', 'none', 'important');
-        lockScreen.remove();
+      const emailLabel = document.getElementById('admin-email-label');
+      if (lockScreen) lockScreen.style.display = 'none';
+      if (dashboard) dashboard.style.display = 'block';
+      if (emailLabel) emailLabel.textContent = userEmail || 'admin';
+      buildUtmUrl();
+      loadAllAnalytics();
+    }
+
+    function showLockScreen() {
+      const lockScreen = document.getElementById('lock-screen');
+      const dashboard = document.getElementById('dashboard');
+      if (dashboard) dashboard.style.display = 'none';
+      if (lockScreen) lockScreen.style.display = 'flex';
+    }
+
+    document.getElementById('login-form')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!sbClient) {
+        showLockMsg('Biblioteca do Supabase indisponível. Verifique sua conexão e recarregue.');
+        return;
       }
-      if (dashboard) {
-        dashboard.style.setProperty('display', 'block', 'important');
+
+      const email = document.getElementById('email-input')?.value.trim() || '';
+      const password = document.getElementById('pass-input')?.value || '';
+      const btn = document.getElementById('btn-unlock');
+
+      if (!email || !password) {
+        showLockMsg('Informe e-mail e senha do administrador.');
+        return;
       }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Validando acesso...';
+      }
+
       try {
-        loadAllAnalytics();
-      } catch (e) {
-        console.error('Erro ao carregar analytics:', e);
-        renderLocalFallback();
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error || !data?.session) {
+          showLockMsg('Credenciais inválidas ou usuário não cadastrado no Supabase Auth.');
+          return;
+        }
+        document.getElementById('pass-input').value = '';
+        showDashboard(data.user?.email || email);
+      } catch (err) {
+        showLockMsg('Erro ao autenticar. Tente novamente.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✦ Entrar no Painel';
+        }
       }
+    });
+
+    async function logoutAdmin() {
+      try {
+        if (sbClient) await sbClient.auth.signOut();
+      } catch (e) {}
+      cachedLeads = [];
+      showLockScreen();
     }
 
-    function logoutAdmin() {
-      sessionStorage.removeItem('aposento_admin_auth');
-      localStorage.removeItem('aposento_admin_logged');
-      window.location.href = window.location.pathname;
+    // Restaura sessão ativa do Supabase Auth (sem senhas em localStorage/URL)
+    (async function restoreSession() {
+      if (!sbClient) return;
+      try {
+        const { data } = await sbClient.auth.getSession();
+        if (data?.session?.user) {
+          showDashboard(data.session.user.email);
+        }
+      } catch (e) {}
+    })();
+
+    // ── GERADOR DE LINKS UTM ──
+    function slugifyUtm(value) {
+      return String(value || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'organico';
     }
 
-    // Auto-login se já autenticado ou se a senha vier na URL (?73647231)
-    if (sessionStorage.getItem('aposento_admin_auth') === 'true' || 
-        localStorage.getItem('aposento_admin_logged') === 'true' ||
-        window.location.search.includes('73647231')) {
-      showDashboard();
+    function buildUtmUrl() {
+      const page = document.getElementById('utm-page')?.value || '/';
+      const source = document.getElementById('utm-source')?.value || 'whatsapp';
+      const medium = document.getElementById('utm-medium')?.value || 'status';
+      const campaign = slugifyUtm(document.getElementById('utm-campaign')?.value || 'organico');
+      const params = new URLSearchParams({
+        utm_source: source,
+        utm_medium: medium,
+        utm_campaign: campaign
+      });
+      const url = `${SITE_ORIGIN}${page}?${params.toString()}`;
+      const out = document.getElementById('utm-output');
+      if (out) out.textContent = url;
+      return url;
+    }
+
+    function copyUtmUrl() {
+      const url = buildUtmUrl();
+      const btn = document.getElementById('btn-copy-utm');
+      navigator.clipboard?.writeText(url).then(() => {
+        if (btn) {
+          btn.textContent = 'Link Copiado!';
+          setTimeout(() => { btn.textContent = 'Copiar Link'; }, 2500);
+        }
+      }).catch(() => {
+        prompt('Copie o link abaixo:', url);
+      });
     }
 
     // ── CARREGAMENTO DE DADOS ──
     async function loadAllAnalytics() {
-      const client = supabase || ((window.supabase && typeof window.supabase.createClient === 'function')
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null);
-
-      if (!client) {
-        console.warn('Supabase client não disponível no momento. Exibindo dados locais...');
-        renderLocalFallback();
-        return;
-      }
+      if (!sbClient) return;
+      const warnings = [];
 
       try {
-        // 1. Buscar todos os eventos
-        const { data: events, error } = await client
+        const { data: events, error: evErr } = await sbClient
           .from('eventos_analytics')
           .select('*')
           .order('created_at', { ascending: false })
-          .limit(300);
+          .limit(500);
 
-        if (!error && events) {
+        if (!evErr && events) {
           renderKPIs(events);
           renderTrafficSources(events);
           renderAmazonClicks(events);
           renderRealtimeFeed(events);
         } else {
-          // Fallback se tabela vazia
+          warnings.push('eventos_analytics indisponível ou bloqueado por RLS para este usuário');
           renderLocalFallback();
         }
+      } catch (e) {
+        warnings.push('falha ao ler eventos_analytics');
+        renderLocalFallback();
+      }
 
-        // 2. Buscar Leads de E-mail
-        const { data: leads } = await client
+      try {
+        const { data: leads, error: leadErr } = await sbClient
           .from('newsletter_leads')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(500);
+
+        if (!leadErr && leads) {
+          cachedLeads = leads;
+          renderLeads(leads);
+        } else {
+          cachedLeads = [];
+          renderLeads([]);
+          warnings.push('newsletter_leads indisponível ou bloqueado por RLS');
+        }
+      } catch (e) {
+        renderLeads([]);
+      }
+
+      try {
+        const { data: donations, error: donErr } = await sbClient
+          .from('doacoes_semeadores')
           .select('*')
           .order('created_at', { ascending: false })
           .limit(100);
 
-        renderLeads(leads || []);
-
-      } catch(e) {
-        console.error('Erro ao carregar dados:', e);
-        renderLocalFallback();
+        if (!donErr && donations) {
+          renderDonations(donations);
+        } else {
+          renderDonations([]);
+          if (donErr && !String(donErr.message || '').includes('does not exist')) {
+            warnings.push('doacoes_semeadores bloqueado por RLS');
+          }
+        }
+      } catch (e) {
+        renderDonations([]);
       }
+
+      showDashBanner(warnings.length ? `Aviso: ${warnings.join(' · ')}. Confira se a migration SQL e a role admin foram aplicadas no Supabase.` : '');
     }
 
     function renderKPIs(events) {
@@ -674,64 +905,116 @@
       let pixClicks = 0;
       let amazonClicks = 0;
       let momentos = 0;
+      let timers = 0;
+      let verseShares = 0;
+      let cardsGenerated = 0;
+      let jornadaShares = 0;
 
-      events.forEach(e => {
+      events.forEach((e) => {
         if (e.visitor_id) visitors.add(e.visitor_id);
         if (e.event_name === 'pix_key_copied') pixClicks++;
         if (e.event_name === 'amazon_product_click') amazonClicks++;
         if (e.event_name === 'momento_completed') momentos++;
+        if (e.event_name === 'prayer_timer_completed') timers++;
+        if (e.event_name === 'verse_shared') verseShares++;
+        if (e.event_name === 'verse_card_generated') cardsGenerated++;
+        if (e.event_name === 'jornada_shared') jornadaShares++;
       });
 
+      const totalShares = verseShares + cardsGenerated + jornadaShares;
       document.getElementById('kpi-visitors').textContent = visitors.size;
+      document.getElementById('kpi-shares').textContent = totalShares;
+      document.getElementById('kpi-shares-sub').textContent = `${verseShares} vers. · ${cardsGenerated} cards · ${jornadaShares} jorn.`;
       document.getElementById('kpi-pix').textContent = pixClicks;
       document.getElementById('kpi-amazon').textContent = amazonClicks;
-      document.getElementById('kpi-momentos').textContent = momentos;
+      document.getElementById('kpi-momentos').textContent = momentos + timers;
+      document.getElementById('kpi-momentos-sub').textContent = `${momentos} momentos · ${timers} timers`;
     }
 
     function renderTrafficSources(events) {
       const counts = {};
-      events.filter(e => e.event_name === 'page_view').forEach(e => {
-        const key = (e.source && e.source !== 'direto') 
-          ? `${e.source} (${e.campaign || 'geral'})`
-          : 'Acesso Direto / Bio';
+      events.filter((e) => e.event_name === 'page_view').forEach((e) => {
+        const src = e.source && e.source !== 'direto' ? e.source : 'Acesso Direto / Bio';
+        const camp = e.campaign && e.campaign !== 'nenhuma' ? ` (${e.campaign})` : '';
+        const key = `${src}${camp}`;
         counts[key] = (counts[key] || 0) + 1;
       });
 
       const body = document.getElementById('traffic-table-body');
-      const entries = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
       if (entries.length === 0) {
-        body.innerHTML = `<tr><td colspan="2" class="empty-state">Nenhum acesso registrado ainda.</td></tr>`;
+        body.innerHTML = '<tr><td colspan="2" class="empty-state">Nenhum acesso registrado ainda.</td></tr>';
         return;
       }
 
       body.innerHTML = entries.map(([source, count]) => `
         <tr>
-          <td><strong>${source}</strong></td>
-          <td style="text-align:right;"><span class="badge-event">${count}</span></td>
+          <td><strong>${escapeHtml(source)}</strong></td>
+          <td style="text-align:right;"><span class="badge-event">${Number(count)}</span></td>
         </tr>
       `).join('');
     }
 
+    function renderDonations(donations) {
+      const approved = donations.filter((d) => d.status === 'approved');
+      const totalApproved = approved.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+      document.getElementById('kpi-mp-total').textContent = formatBrl(totalApproved);
+      document.getElementById('kpi-mp-count').textContent = `${approved.length} confirmada(s) · ${donations.length} total`;
+
+      const body = document.getElementById('donations-table-body');
+      if (donations.length === 0) {
+        body.innerHTML = '<tr><td colspan="2" class="empty-state">Nenhuma doação via Mercado Pago registrada ainda.</td></tr>';
+        return;
+      }
+
+      const statusLabels = {
+        approved: 'Aprovado',
+        pending: 'Pendente',
+        in_process: 'Em análise',
+        rejected: 'Recusado',
+        cancelled: 'Cancelado'
+      };
+
+      body.innerHTML = donations.slice(0, 30).map((d) => {
+        const who = d.donor_name || d.donor_email || 'Semeador anônimo';
+        const st = statusLabels[d.status] || d.status || 'pending';
+        const isOk = d.status === 'approved';
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(who)}</strong>
+              <div style="font-size:11px; color:var(--text-sub); margin-top:3px;">
+                <span class="badge-event ${isOk ? 'badge-success' : ''}">${escapeHtml(st)}</span>
+                &nbsp;${escapeHtml(new Date(d.created_at || Date.now()).toLocaleDateString('pt-BR'))}
+              </div>
+            </td>
+            <td style="text-align:right; font-weight:700; color:var(--gold-light);">${escapeHtml(formatBrl(d.amount))}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderAmazonClicks(events) {
       const counts = {};
-      events.filter(e => e.event_name === 'amazon_product_click').forEach(e => {
+      events.filter((e) => e.event_name === 'amazon_product_click').forEach((e) => {
         const prod = (e.details && e.details.product) ? e.details.product : 'Produto Amazon';
         counts[prod] = (counts[prod] || 0) + 1;
       });
 
       const body = document.getElementById('books-table-body');
-      const entries = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
       if (entries.length === 0) {
-        body.innerHTML = `<tr><td colspan="2" class="empty-state">Nenhum clique em livros ainda.</td></tr>`;
+        body.innerHTML = '<tr><td colspan="2" class="empty-state">Nenhum clique em livros ainda.</td></tr>';
         return;
       }
 
       body.innerHTML = entries.map(([prod, count]) => `
         <tr>
-          <td>${prod}</td>
-          <td style="text-align:right;"><span class="badge-event">${count} cliques</span></td>
+          <td>${escapeHtml(prod)}</td>
+          <td style="text-align:right;"><span class="badge-event">${Number(count)} cliques</span></td>
         </tr>
       `).join('');
     }
@@ -742,61 +1025,102 @@
 
       const body = document.getElementById('leads-table-body');
       if (leads.length === 0) {
-        body.innerHTML = `<tr><td colspan="2" class="empty-state">Nenhum e-mail capturado ainda.</td></tr>`;
+        body.innerHTML = '<tr><td colspan="2" class="empty-state">Nenhum e-mail capturado ainda.</td></tr>';
         return;
       }
 
-      body.innerHTML = leads.map(l => `
+      body.innerHTML = leads.map((l) => `
         <tr>
-          <td><strong style="color:var(--gold-light);">${l.email}</strong></td>
+          <td><strong style="color:var(--gold-light);">${escapeHtml(l.email)}</strong></td>
           <td style="text-align:right; font-size:12px; color:var(--text-sub);">
-            ${new Date(l.created_at || Date.now()).toLocaleDateString('pt-BR')}
+            ${escapeHtml(new Date(l.created_at || Date.now()).toLocaleDateString('pt-BR'))}
           </td>
         </tr>
       `).join('');
     }
 
+    function exportLeadsCsv() {
+      if (!cachedLeads.length) {
+        alert('Não há leads carregados para exportar.');
+        return;
+      }
+      const csvCell = (val) => {
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const rows = [['email', 'interesse', 'criado_em'].map(csvCell).join(',')];
+      cachedLeads.forEach((l) => {
+        rows.push([l.email, l.interesse || '', l.created_at || ''].map(csvCell).join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aposento-alto-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function renderRealtimeFeed(events) {
       const container = document.getElementById('realtime-feed');
       if (events.length === 0) {
-        container.innerHTML = `<div class="empty-state">Nenhum evento registrado ainda.</div>`;
+        container.innerHTML = '<div class="empty-state">Nenhum evento registrado ainda.</div>';
         return;
       }
 
       const labels = {
         page_view: 'Visitou uma página',
-        pix_key_copied: '✦ Copiou a chave Pix',
+        pix_key_copied: '✦ Copiou a chave Pix CNPJ',
+        pix_donation_created: '✦ Gerou QR Code Pix (Mercado Pago)',
+        pix_donation_approved: '✦ Doação Pix confirmada (Mercado Pago)',
         amazon_product_click: 'Clicou em livro na Amazon',
         momento_completed: '✦ Concluiu momento de oração',
         prayer_timer_completed: 'Completou timer devocional',
-        verse_shared: 'Compartilhou versículo no WhatsApp',
-        lead_captured: 'Cadastrou e-mail na newsletter',
-        prayer_request_submitted: 'Enviou pedido de oração'
+        verse_shared: 'Compartilhou versículo',
+        verse_card_generated: 'Gerou card 9:16 para Stories',
+        jornada_shared: 'Compartilhou dia da jornada',
+        jornada_day_completed: 'Concluiu dia da jornada',
+        lead_captured: 'Cadastrou e-mail na Palavra da Manhã',
+        prayer_request_submitted: 'Enviou pedido de oração',
+        testemunho_submitted: 'Publicou testemunho',
+        pwa_installed: 'Instalou o aplicativo (PWA)'
       };
 
-      container.innerHTML = events.slice(0, 30).map(e => `
-        <div class="feed-item">
-          <div class="feed-item-left">
-            <span style="font-weight:600; color: #fff;">${labels[e.event_name] || e.event_name}</span>
-            <span style="color:var(--text-sub); font-size:11px;">Página: /${e.page || 'inicio'} ${e.details ? '• ' + JSON.stringify(e.details) : ''}</span>
+      const mobileSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>';
+      const desktopSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+
+      container.innerHTML = events.slice(0, 40).map((e) => {
+        const label = labels[e.event_name] || e.event_name;
+        const detailsText = e.details ? ` · ${JSON.stringify(e.details)}` : '';
+        const srcText = e.source && e.source !== 'direto' ? ` · Origem: ${e.source}` : '';
+        return `
+          <div class="feed-item">
+            <div class="feed-item-left">
+              <span style="font-weight:600; color:#fff;">${escapeHtml(label)}</span>
+              <span class="feed-item-meta">Página: /${escapeHtml(e.page || 'index.html')}${escapeHtml(srcText)}${escapeHtml(detailsText)}</span>
+            </div>
+            <div class="feed-item-right">
+              <span class="badge-event">${e.is_mobile ? mobileSvg + ' Mobile' : desktopSvg + ' Desktop'}</span>
+              <div class="feed-item-time">${escapeHtml(new Date(e.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))}</div>
+            </div>
           </div>
-          <div style="text-align:right;">
-            <span class="badge-event">${e.is_mobile ? '📱 Mobile' : '💻 PC'}</span>
-            <div class="feed-item-time">${new Date(e.created_at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderLocalFallback() {
-      // Se não vier do banco, lê o buffer do aparelho
-      const local = JSON.parse(localStorage.getItem('aposento_eventos_log') || '[]');
-      if (local.length > 0) {
-        renderKPIs(local);
-        renderTrafficSources(local);
-        renderAmazonClicks(local);
-        renderRealtimeFeed(local);
-      }
+      try {
+        const local = JSON.parse(localStorage.getItem('aposento_eventos_log') || '[]');
+        if (local.length > 0) {
+          renderKPIs(local);
+          renderTrafficSources(local);
+          renderAmazonClicks(local);
+          renderRealtimeFeed(local);
+        }
+      } catch (e) {}
     }
   </script>
 </body>

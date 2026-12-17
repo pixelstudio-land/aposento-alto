@@ -2,9 +2,23 @@
    APOSENTO ALTO - JavaScript & Supabase Realtime
    ========================================== */
 
-/* ── 0. SUPABASE CLIENT & UTILS ──────────── */
-const SUPABASE_URL = 'https://usecyyevfegavaxughbk.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZWN5eWV2ZmVnYXZheHVnaGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMzQwOTQsImV4cCI6MjEwNTYxMDA5NH0.VHX13wfyS9pKriMZYFBeqvRSDNTZScn-5oEjx32M-Y0';
+/* ── 0. CONFIGURAÇÃO CENTRAL, SUPABASE CLIENT & UTILS ── */
+const APOSENTO_CONFIG = {
+  siteUrl: 'https://aposentoalto.com.br',
+  supabaseUrl: 'https://usecyyevfegavaxughbk.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZWN5eWV2ZmVnYXZheHVnaGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMzQwOTQsImV4cCI6MjEwNTYxMDA5NH0.VHX13wfyS9pKriMZYFBeqvRSDNTZScn-5oEjx32M-Y0',
+  // Endpoint das Supabase Edge Functions (mp-pix / mp-webhook) que guardam MP_ACCESS_TOKEN com segurança no servidor
+  mpApiBaseUrl: 'https://usecyyevfegavaxughbk.supabase.co/functions/v1',
+  // Opcional: caso queira também exibir um Link de Pagamento / Assinatura criado no painel do Mercado Pago
+  mpPaymentLinkUrl: '',
+  pixCnpjRaw: '53315364000127',
+  pixCnpjFormatted: '53.315.364/0001-27',
+  pixBeneficiary: 'Julio Cesar Cardone'
+};
+window.APOSENTO_CONFIG = APOSENTO_CONFIG;
+
+const SUPABASE_URL = APOSENTO_CONFIG.supabaseUrl;
+const SUPABASE_ANON_KEY = APOSENTO_CONFIG.supabaseAnonKey;
 const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
@@ -55,19 +69,60 @@ function getOrCreateVisitorId() {
   }
 }
 
+function getShareOrigin() {
+  if (typeof window !== 'undefined' && window.location && window.location.origin) {
+    const origin = window.location.origin;
+    if (!origin.includes('localhost') && !origin.includes('127.0.0.1') && !origin.startsWith('file:')) {
+      return origin;
+    }
+  }
+  return APOSENTO_CONFIG.siteUrl;
+}
+
+function buildShareUrl(path = '/', source = 'compartilhar', medium = 'link', campaign = 'organico') {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const url = new URL(`${getShareOrigin()}${cleanPath}`);
+  url.searchParams.set('utm_source', source);
+  url.searchParams.set('utm_medium', medium);
+  url.searchParams.set('utm_campaign', campaign);
+  return url.toString();
+}
+
+function detectOrganicReferrer(referrer) {
+  if (!referrer || referrer === 'direto') return null;
+  const r = referrer.toLowerCase();
+  if (r.includes('whatsapp') || r.includes('wa.me')) return 'whatsapp';
+  if (r.includes('instagram')) return 'instagram';
+  if (r.includes('tiktok')) return 'tiktok';
+  if (r.includes('facebook') || r.includes('fb.com') || r.includes('fb.me')) return 'facebook';
+  if (r.includes('youtube') || r.includes('youtu.be')) return 'youtube';
+  if (r.includes('t.me') || r.includes('telegram')) return 'telegram';
+  if (r.includes('pinterest')) return 'pinterest';
+  if (r.includes('t.co') || r.includes('twitter') || r.includes('x.com')) return 'x';
+  if (r.includes('google.')) return 'google_organico';
+  if (r.includes('bing.')) return 'bing_organico';
+  try {
+    const host = new URL(referrer).hostname.replace(/^www\./, '');
+    if (host && !host.includes('aposentoalto.com.br') && !host.includes('localhost') && !host.includes('127.0.0.1')) {
+      return host;
+    }
+  } catch (e) {}
+  return null;
+}
+
 function captureTrafficSource() {
   try {
     const params = new URLSearchParams(window.location.search);
-    const utmSource = params.get('utm_source');
+    const utmSource = params.get('utm_source') || params.get('ref');
     const utmCampaign = params.get('utm_campaign');
     const utmMedium = params.get('utm_medium');
     const referrer = document.referrer || 'direto';
 
     if (utmSource || utmCampaign) {
       const source = {
-        source: utmSource || 'organico',
-        campaign: utmCampaign || 'geral',
-        medium: utmMedium || 'social',
+        source: (utmSource || 'organico').slice(0, 60),
+        campaign: (utmCampaign || 'geral').slice(0, 80),
+        medium: (utmMedium || 'social').slice(0, 60),
         referrer: referrer,
         captured_at: new Date().toISOString()
       };
@@ -76,13 +131,25 @@ function captureTrafficSource() {
     }
 
     const saved = localStorage.getItem('aposento_traffic_source');
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.source && parsed.source !== 'direto') {
+        return parsed;
+      }
+    }
 
-    const defaultSource = { source: 'direto', campaign: 'nenhuma', referrer: referrer, captured_at: new Date().toISOString() };
+    const inferred = detectOrganicReferrer(referrer);
+    const defaultSource = {
+      source: inferred || 'direto',
+      campaign: inferred ? 'organico_referrer' : 'nenhuma',
+      medium: inferred ? 'referrer' : 'direto',
+      referrer: referrer,
+      captured_at: new Date().toISOString()
+    };
     localStorage.setItem('aposento_traffic_source', JSON.stringify(defaultSource));
     return defaultSource;
   } catch(e) {
-    return { source: 'direto' };
+    return { source: 'direto', campaign: 'nenhuma' };
   }
 }
 
@@ -319,7 +386,7 @@ const TIMER_VERSES = [
   '"O Senhor está perto de todos os que o invocam em verdade." (Salmo 145:18)',
   '"Quando orares, entra no teu quarto e fecha a porta." (Mateus 6:6)',
   '"Aproximemo-nos com confiança do trono da graça." (Hebreus 4:16)',
-  '"Em tudo pela oração e súplica com acoes de gracas." (Filipenses 4:6)',
+  '"Em tudo pela oração e súplica com ações de graças." (Filipenses 4:6)',
   '"O sacrifício que agrada a Deus é o espírito quebrantado." (Salmo 51:17)',
 ];
 
@@ -380,20 +447,67 @@ function newVerse() {
 }
 
 function shareVerse() {
-  const v = VERSICULOS[currentVerseIndex];
-  const url = (window.location && window.location.origin && !window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1'))
-    ? window.location.origin
-    : 'https://aposentoalto.com.br';
+  const v = VERSICULOS[currentVerseIndex] || VERSICULOS[0];
+  const url = buildShareUrl('/', 'compartilhar', 'versiculo', 'organico');
   const text = `"${v.text}" (${v.ref})\n\n✦ Encontre paz e oração no Aposento Alto:\n${url}`;
   if (navigator.share) {
-    navigator.share({ title: `Aposento Alto — ${v.ref}`, text });
+    navigator.share({ title: `Aposento Alto — ${v.ref}`, text })
+      .then(() => trackEvent('verse_shared', { ref: v.ref, cat: v.cat || 'todos', method: 'native_share' }))
+      .catch(() => {});
   } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(text);
-    alert('Versículo e link copiados com sucesso para compartilhar!');
+    navigator.clipboard.writeText(text).then(() => {
+      trackEvent('verse_shared', { ref: v.ref, cat: v.cat || 'todos', method: 'clipboard' });
+      alert('Versículo e link copiados com sucesso para compartilhar!');
+    }).catch(() => {});
   }
 }
 
-function generateVerseCard() {
+function shareVerseWhatsApp() {
+  const v = VERSICULOS[currentVerseIndex] || VERSICULOS[0];
+  const url = buildShareUrl('/', 'whatsapp', 'versiculo', 'organico');
+  const text = `"${v.text}" (${v.ref})\n\n✦ Encontre paz e oração no Aposento Alto:\n${url}`;
+  trackEvent('verse_shared', { ref: v.ref, cat: v.cat || 'todos', method: 'whatsapp' });
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+}
+
+function shareSitePage(path, title, text) {
+  const url = buildShareUrl(path || '/', 'compartilhar', 'convite', 'organico');
+  const fullText = `${text}\n\n✦ Acesse gratuitamente:\n${url}`;
+  if (navigator.share) {
+    navigator.share({ title, text: fullText })
+      .then(() => trackEvent('verse_shared', { ref: title, method: 'page_share' }))
+      .catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(fullText).then(() => {
+      trackEvent('verse_shared', { ref: title, method: 'page_clipboard' });
+      alert('Convite e link copiados para compartilhar!');
+    }).catch(() => {});
+  }
+}
+
+function loadImageWithTimeout(src, timeoutMs = 2500) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      resolve(ok ? img : null);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    img.onload = () => {
+      clearTimeout(timer);
+      finish(img.naturalWidth > 0);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      finish(false);
+    };
+    img.src = src;
+  });
+}
+
+async function generateVerseCard() {
   const v = VERSICULOS[currentVerseIndex] || { text: "O Senhor é meu pastor e nada me faltará.", ref: "Salmo 23:1" };
   const btn = document.getElementById('btn-card-verse');
   const originalHtml = btn ? btn.innerHTML : '';
@@ -405,18 +519,19 @@ function generateVerseCard() {
     `;
   }
 
-  const lionLogo = new Image();
-  lionLogo.crossOrigin = 'anonymous';
-  lionLogo.src = 'images/logo_leao_header.png';
+  try {
+    const fontsPromise = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+    const [lionLogo] = await Promise.all([
+      loadImageWithTimeout('images/logo_leao_header.png', 2500),
+      fontsPromise
+    ]);
 
-  setTimeout(() => {
-    try {
-      const W = 1080;
-      const H = 1920;
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
+    const W = 1080;
+    const H = 1920;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
 
       // 1. Fundo celestial
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -526,7 +641,7 @@ function generateVerseCard() {
       ctx.setLineDash([]);
 
       // Desenha o Leão de Judá Coroado
-      if (lionLogo.complete && lionLogo.naturalWidth > 0) {
+      if (lionLogo && lionLogo.complete && lionLogo.naturalWidth > 0) {
         ctx.shadowColor = 'rgba(255, 215, 0, 0.8)';
         ctx.shadowBlur = 18;
         ctx.drawImage(lionLogo, W / 2 - lionSize / 2, emblemCenterY - lionSize / 2, lionSize, lionSize);
@@ -622,35 +737,64 @@ function generateVerseCard() {
       ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
       ctx.fillText(displayDomain, W / 2, H - 165);
 
-      // Baixar arquivo PNG
+      // Baixar ou compartilhar arquivo PNG (Web Share API Level 2 em smartphones)
       const safeName = (v.ref || 'versiculo').toLowerCase().replace(/[^a-z0-9]/g, '-');
-      const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `aposento-alto-${safeName}.png`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const fileName = `aposento-alto-${safeName}.png`;
+      trackEvent('verse_card_generated', { ref: v.ref, cat: v.cat || 'todos' });
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      let sharedAsFile = false;
+
+      if (blob && typeof File === 'function' && navigator.canShare) {
+        try {
+          const cardFile = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [cardFile] })) {
+            await navigator.share({
+              files: [cardFile],
+              title: `Aposento Alto — ${v.ref}`,
+              text: `"${v.text}" (${v.ref}) — ${buildShareUrl('/', 'stories', 'card_9x16', 'organico')}`
+            });
+            sharedAsFile = true;
+          }
+        } catch (shareErr) {
+          // Usuário cancelou ou navegador negou share; cai para download silenciosamente
+          if (shareErr && shareErr.name === 'AbortError') {
+            sharedAsFile = true;
+          }
+        }
+      }
+
+      if (!sharedAsFile) {
+        const dataUrl = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (blob) {
+          setTimeout(() => URL.revokeObjectURL(dataUrl), 4000);
+        }
+      }
 
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = `
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-          Card Baixado! ✦
+          Card Pronto! ✦
         `;
         setTimeout(() => {
           btn.innerHTML = originalHtml;
         }, 3000);
       }
-    } catch (err) {
-      console.error('Erro ao gerar imagem:', err);
-      alert('Não foi possível gerar a imagem no momento.');
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-      }
+  } catch (err) {
+    console.error('Erro ao gerar imagem:', err);
+    alert('Não foi possível gerar a imagem no momento.');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
     }
-  }, 50);
+  }
 }
 
 currentVerseIndex = getDailyVerseIndex();
@@ -1213,6 +1357,7 @@ async function recordPrayerCompletion(durationMinutes) {
 /* ── 9. PEDIDOS DE ORAÇÃO (SUPABASE) ─────── */
 let intercedidosLocais = JSON.parse(localStorage.getItem('aposento_intercedidos') || '[]');
 let currentPedidoCatFilter = 'todas';
+const pedidosCacheMap = new Map();
 
 async function loadPedidos() {
   const container = document.getElementById('pedidos-list');
@@ -1245,6 +1390,7 @@ async function loadPedidos() {
       return;
     }
 
+    pedidosCacheMap.clear();
     container.innerHTML = data.map(p => {
       const prayed = intercedidosLocais.includes(p.id);
 
@@ -1257,13 +1403,17 @@ async function loadPedidos() {
         cleanPedido = tagMatch[2];
       }
 
+      const pedidoIdStr = String(p.id);
+      const nomeRaw = p.nome || 'Anônimo';
+      pedidosCacheMap.set(pedidoIdStr, { nome: nomeRaw, pedido: cleanPedido });
+
       const isHidden = (currentPedidoCatFilter !== 'todas' && currentPedidoCatFilter !== 'todos' && cat.toLowerCase() !== currentPedidoCatFilter.toLowerCase()) ? 'style="display:none;"' : '';
-      const safeNome = escapeHtml(p.nome || 'Anônimo');
+      const safeNome = escapeHtml(nomeRaw);
       const safePedido = escapeHtml(cleanPedido);
-      const safeQuote = safePedido.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeId = escapeHtml(pedidoIdStr);
 
       return `
-        <div class="pedido-item" id="pedido-${p.id}" data-category="${escapeHtml(cat)}" ${isHidden}>
+        <div class="pedido-item" id="pedido-${safeId}" data-category="${escapeHtml(cat)}" ${isHidden}>
           <div class="pedido-item-header">
             <span class="pedido-item-nome">
               ${safeNome}
@@ -1274,15 +1424,15 @@ async function loadPedidos() {
           </div>
           <div class="pedido-item-text">${safePedido}</div>
           <div class="pedido-item-footer">
-            <button class="pedido-item-pray ${prayed ? 'prayed' : ''}" onclick="interceder('${p.id}')">
+            <button class="pedido-item-pray ${prayed ? 'prayed' : ''}" data-pedido-id="${safeId}" onclick="interceder(this.dataset.pedidoId)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 8h14"/></svg>
               <span>${prayed ? 'Intercedido!' : 'Interceder'}</span>
-              <span class="pray-count">(${p.intercessoes || 0})</span>
+              <span class="pray-count">(${Number(p.intercessoes || 0)})</span>
             </button>
-            <button class="btn-contar-graca" onclick="celebrarRespostaOração('${p.id}', '${safeNome}', '${safeQuote}')" title="Contar que Deus respondeu esse pedido">
+            <button class="btn-contar-graca" data-pedido-id="${safeId}" onclick="celebrarRespostaPorId(this.dataset.pedidoId)" title="Contar que Deus respondeu esse pedido">
               ✦ Deus Respondeu!
             </button>
-            ${(p.intercessoes || 0) > 0 ? `<span class="intercessoes-text">${p.intercessoes} ${p.intercessoes === 1 ? 'irmão orou' : 'irmãos oraram'}</span>` : ''}
+            ${(p.intercessoes || 0) > 0 ? `<span class="intercessoes-text">${Number(p.intercessoes)} ${Number(p.intercessoes) === 1 ? 'irmão orou' : 'irmãos oraram'}</span>` : ''}
           </div>
         </div>
       `;
@@ -1312,6 +1462,15 @@ function filterPedidosCat(cat, btn) {
       item.style.display = 'none';
     }
   });
+}
+
+function celebrarRespostaPorId(id) {
+  const entry = pedidosCacheMap.get(String(id));
+  if (!entry) {
+    celebrarRespostaOração(id, 'Anônimo', '');
+    return;
+  }
+  celebrarRespostaOração(id, entry.nome, entry.pedido);
 }
 
 function celebrarRespostaOração(id, nome, pedidoTexto) {
@@ -1455,8 +1614,11 @@ async function interceder(id) {
   if (item) {
     const btn = item.querySelector('.pedido-item-pray');
     if (btn) {
+      const countEl = btn.querySelector('.pray-count');
+      const currentCount = countEl ? parseInt(countEl.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0;
+      const nextCount = currentCount + 1;
       btn.classList.add('prayed');
-      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 8h14"/></svg> <span>Intercedido!</span>`;
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 8h14"/></svg> <span>Intercedido!</span> <span class="pray-count">(${nextCount})</span>`;
     }
   }
 
@@ -1575,12 +1737,14 @@ async function saveTestemunho() {
         // Fallback sem campo aprovado se a policy restringir
         await supabaseClient.from('testemunhos').insert([{ nome, testemunho }]);
       }
+      trackEvent('testemunho_submitted');
       showFeedback(feedback, 'Glória a Deus! Seu testemunho foi publicado com sucesso.', 'success');
       loadTestemunhos();
     } else {
       const list = JSON.parse(localStorage.getItem('aposento_testemunhos') || '[]');
       list.push({ nome, testemunho, created_at: new Date().toISOString() });
       localStorage.setItem('aposento_testemunhos', JSON.stringify(list));
+      trackEvent('testemunho_submitted');
       showFeedback(feedback, 'Testemunho guardado localmente!', 'success');
       renderLocalTestemunhos();
     }
@@ -2248,6 +2412,7 @@ function completeJornadaDay(key, dayNum) {
     recordPrayerCompletion(2);
   }
 
+  trackEvent('jornada_day_completed', { jornada: key, day: dayNum });
   renderJornada(key, dayNum);
 
   const btn = document.getElementById('btn-complete-day');
@@ -2257,16 +2422,17 @@ function completeJornadaDay(key, dayNum) {
 }
 
 function shareJornadaDay(title, verse, ref) {
-  const url = (window.location && window.location.origin && !window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1'))
-    ? window.location.origin
-    : 'https://aposentoalto.com.br';
-  const shareText = `*Aposento Alto — ${title}*\n\n"${verse}" (${ref})\n\n✦ Venha orar conosco:\n${url}/jornadas.html`;
+  const url = buildShareUrl('/jornadas.html', 'compartilhar', 'jornada', 'organico');
+  const shareText = `*Aposento Alto — ${title}*\n\n"${verse}" (${ref})\n\n✦ Venha orar conosco:\n${url}`;
   if (navigator.share) {
-    navigator.share({ title: `Aposento Alto: ${title}`, text: shareText }).catch(() => {});
+    navigator.share({ title: `Aposento Alto: ${title}`, text: shareText })
+      .then(() => trackEvent('jornada_shared', { title, ref, method: 'native_share' }))
+      .catch(() => {});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(shareText).then(() => {
+      trackEvent('jornada_shared', { title, ref, method: 'clipboard' });
       alert('Versículo da jornada copiado com sucesso para compartilhar!');
-    });
+    }).catch(() => {});
   }
 }
 
@@ -2300,6 +2466,7 @@ window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   const btn = document.getElementById('btn-pwa-install');
   if (btn) btn.style.display = 'none';
+  trackEvent('pwa_installed');
   console.log('Aposento Alto instalado com sucesso!');
 });
 
@@ -2371,10 +2538,10 @@ if (document.readyState === 'loading') {
   initMobileAppScrollSpy();
 }
 
-// ── 23. SEMEADORES & DOAÇÃO PIX ─────────────
+// ── 23. SEMEADORES: PIX CNPJ DIRETO & MERCADO PAGO QR CODE ──
 function copyPixKey() {
   trackEvent('pix_key_copied', { chave: 'CNPJ', tipo: 'apoio_voluntario' });
-  const rawKey = '53315364000127';
+  const rawKey = APOSENTO_CONFIG.pixCnpjRaw;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(rawKey).then(() => {
       showPixFeedback('✦ Chave CNPJ copiada! Abra o app do seu banco e cole na opção Pix.');
@@ -2395,7 +2562,7 @@ function fallbackCopyPix(text) {
     document.execCommand('copy');
     showPixFeedback('✦ Chave CNPJ copiada! Abra o app do seu banco e cole na opção Pix.');
   } catch (err) {
-    alert('Chave Pix: 53.315.364/0001-27\n\n(Copie os números para transferir no seu banco)');
+    alert(`Chave Pix: ${APOSENTO_CONFIG.pixCnpjFormatted}\n\n(Copie os números para transferir no seu banco)`);
   }
   document.body.removeChild(tempInput);
 }
@@ -2413,6 +2580,217 @@ function showPixFeedback(msg) {
       btnText.textContent = '✦ Copiar Chave Pix';
     }, 4500);
   }
+}
+
+// Estado do checkout Pix dinâmico (Mercado Pago via Edge Function)
+let mpPollingTimer = null;
+let mpPollingAttempts = 0;
+let mpCurrentQrCode = '';
+
+function switchPixTab(mode, btn) {
+  document.querySelectorAll('.pix-tab-btn').forEach((b) => {
+    const active = b === btn || b.getAttribute('data-pix-tab') === mode;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  const cnpjPane = document.getElementById('pix-pane-cnpj');
+  const mpPane = document.getElementById('pix-pane-mp');
+  if (cnpjPane) cnpjPane.classList.toggle('active', mode === 'cnpj');
+  if (mpPane) mpPane.classList.toggle('active', mode === 'mp');
+}
+
+function selectMpAmount(value, btn) {
+  document.querySelectorAll('.mp-amount-btn').forEach((b) => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const input = document.getElementById('mp-amount-input');
+  if (input) input.value = String(value);
+}
+
+function setMpFeedback(message, type = 'info') {
+  const el = document.getElementById('mp-feedback');
+  if (!el) return;
+  el.textContent = message;
+  el.className = `mp-feedback ${type}`;
+  el.style.display = message ? 'block' : 'none';
+}
+
+function stopMpPolling() {
+  if (mpPollingTimer) {
+    clearInterval(mpPollingTimer);
+    mpPollingTimer = null;
+  }
+}
+
+function resetMpCheckout() {
+  stopMpPolling();
+  mpCurrentQrCode = '';
+  const form = document.getElementById('mp-form-area');
+  const result = document.getElementById('mp-result-area');
+  const thanks = document.getElementById('mp-success-area');
+  if (form) form.style.display = 'block';
+  if (result) result.style.display = 'none';
+  if (thanks) thanks.style.display = 'none';
+  setMpFeedback('');
+}
+
+async function createMpPixDonation() {
+  const baseUrl = (APOSENTO_CONFIG.mpApiBaseUrl || '').replace(/\/+$/, '');
+  const btn = document.getElementById('btn-mp-generate');
+  const amountVal = Number(String(document.getElementById('mp-amount-input')?.value || '').replace(',', '.'));
+  const donorName = document.getElementById('mp-name-input')?.value.trim() || '';
+  const donorEmail = document.getElementById('mp-email-input')?.value.trim() || '';
+  const donorMsg = document.getElementById('mp-message-input')?.value.trim() || '';
+
+  if (!Number.isFinite(amountVal) || amountVal < 1) {
+    setMpFeedback('Informe um valor a partir de R$ 1,00 para gerar o QR Code Pix.', 'error');
+    return;
+  }
+
+  if (!baseUrl) {
+    setMpFeedback('O pagamento automático via Mercado Pago ainda está em configuração. Você pode contribuir imediatamente usando a aba Pix Direto (CNPJ).', 'warn');
+    return;
+  }
+
+  setMpFeedback('');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Gerando QR Code...';
+  }
+
+  try {
+    const src = captureTrafficSource();
+    const res = await fetch(`${baseUrl}/mp-pix`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: amountVal,
+        name: donorName,
+        email: donorEmail,
+        message: donorMsg,
+        visitor_id: getOrCreateVisitorId(),
+        source: src.source,
+        campaign: src.campaign,
+        is_mobile: window.innerWidth <= 768
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 404 || res.status === 503 || data.error === 'MERCADOPAGO_NOT_CONFIGURED') {
+        setMpFeedback('O QR Code automático do Mercado Pago está aguardando ativação no servidor. Use a aba "Pix Direto (CNPJ)" para ofertar agora sem taxas.', 'warn');
+      } else {
+        setMpFeedback(data.message || 'Não foi possível gerar o Pix agora. Tente novamente ou use a chave CNPJ direta.', 'error');
+      }
+      return;
+    }
+
+    mpCurrentQrCode = String(data.qr_code || '');
+    const form = document.getElementById('mp-form-area');
+    const result = document.getElementById('mp-result-area');
+    const qrImg = document.getElementById('mp-qr-image');
+    const codeEl = document.getElementById('mp-copy-code');
+    const amountLabel = document.getElementById('mp-result-amount');
+
+    if (amountLabel) {
+      amountLabel.textContent = Number(data.amount || amountVal).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    if (codeEl) {
+      codeEl.value = mpCurrentQrCode;
+    }
+    if (qrImg) {
+      const b64 = String(data.qr_code_base64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
+      if (b64) {
+        qrImg.src = `data:image/png;base64,${b64}`;
+        qrImg.style.display = 'block';
+      } else {
+        qrImg.style.display = 'none';
+      }
+    }
+
+    if (form) form.style.display = 'none';
+    if (result) result.style.display = 'flex';
+
+    trackEvent('pix_donation_created', { amount: Number(data.amount || amountVal), origem: 'semeadores_mp' });
+    startMpPolling(String(data.id));
+  } catch (err) {
+    setMpFeedback('O QR Code automático está temporariamente indisponível. Use a aba "Pix Direto (CNPJ)" logo ao lado.', 'warn');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '✦ Gerar QR Code Pix';
+    }
+  }
+}
+
+function copyMpQrCode() {
+  if (!mpCurrentQrCode) return;
+  const btn = document.getElementById('btn-mp-copy-code');
+  const markCopied = () => {
+    if (btn) {
+      btn.textContent = '✓ Código Copiado!';
+      setTimeout(() => { btn.textContent = 'Copiar Código Pix'; }, 3500);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(mpCurrentQrCode).then(markCopied).catch(() => {
+      const field = document.getElementById('mp-copy-code');
+      field?.select();
+      try { document.execCommand('copy'); markCopied(); } catch (_) {}
+    });
+  } else {
+    const field = document.getElementById('mp-copy-code');
+    field?.select();
+    try { document.execCommand('copy'); markCopied(); } catch (_) {}
+  }
+}
+
+function startMpPolling(paymentId) {
+  stopMpPolling();
+  mpPollingAttempts = 0;
+  const statusEl = document.getElementById('mp-status-text');
+  const baseUrl = (APOSENTO_CONFIG.mpApiBaseUrl || '').replace(/\/+$/, '');
+  if (!paymentId || !baseUrl) return;
+
+  mpPollingTimer = setInterval(async () => {
+    mpPollingAttempts++;
+    if (mpPollingAttempts > 180) {
+      stopMpPolling();
+      if (statusEl) statusEl.textContent = 'Tempo de verificação expirado. Se já pagou, sua oferta será confirmada automaticamente.';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${baseUrl}/mp-pix?id=${encodeURIComponent(paymentId)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.paid || data.status === 'approved') {
+        stopMpPolling();
+        const result = document.getElementById('mp-result-area');
+        const thanks = document.getElementById('mp-success-area');
+        if (result) result.style.display = 'none';
+        if (thanks) thanks.style.display = 'flex';
+      } else if (data.status === 'rejected' || data.status === 'cancelled') {
+        stopMpPolling();
+        if (statusEl) statusEl.textContent = 'Pagamento cancelado ou expirado. Gere um novo QR Code se desejar.';
+      }
+    } catch (_) {}
+  }, 5000);
+}
+
+function initOptionalMpPaymentLink() {
+  const wrap = document.getElementById('mp-payment-link-wrap');
+  const anchor = document.getElementById('mp-payment-link-anchor');
+  if (!wrap || !anchor) return;
+  if (APOSENTO_CONFIG.mpPaymentLinkUrl && /^https:\/\/.+/i.test(APOSENTO_CONFIG.mpPaymentLinkUrl)) {
+    anchor.href = APOSENTO_CONFIG.mpPaymentLinkUrl;
+    wrap.style.display = 'block';
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initOptionalMpPaymentLink);
+} else {
+  initOptionalMpPaymentLink();
 }
 
 // ── 24. INICIALIZAÇÃO DE TIMER E EVENTOS GLOBAIS DE MODAIS ──

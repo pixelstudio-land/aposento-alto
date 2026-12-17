@@ -1,5 +1,5 @@
 // Aposento Alto — Service Worker (PWA Offline Shell)
-const CACHE_NAME = 'aposento-alto-v2.0';
+const CACHE_NAME = 'aposento-alto-v2.1';
 
 const STATIC_ASSETS = [
   './',
@@ -15,11 +15,17 @@ const STATIC_ASSETS = [
   './favicon.svg',
   './images/icon-192.png',
   './images/icon-512.png',
+  './images/logo_leao_header.png',
   './images/hero_sunrise_mountains.jpg',
   './images/nature_path_light.jpg',
   './images/devotional_bible_morning.jpg',
   './images/person_gratitude_nature.jpg',
-  './images/og_share.jpg'
+  './images/og_share.jpg',
+  './images/biblia_naa_preta.jpg',
+  './images/biblia_nvi_anotacoes.jpg',
+  './images/livro_cristianismo_puro.jpg',
+  './images/livro_mananciais_deserto.jpg',
+  './images/livro_presenca_deus.jpg'
 ];
 
 // Instalação do Service Worker & Cache de Ativos Resiliente

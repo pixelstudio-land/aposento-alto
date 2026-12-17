@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Semeadores & Livraria Devocional — Aposento Alto</title>
-  <meta name="description" content="Apoie voluntariamente o projeto Aposento Alto e encontre instrumentos e livros selecionados para aprofundar sua intimidade com Deus.">
+  <meta name="description" content="Apoie voluntariamente o projeto Aposento Alto via Pix e encontre Bíblias e livros devocionais selecionados para sua caminhada com Deus.">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://aposentoalto.com.br/semeadores.html">
 
   <!-- Open Graph / WhatsApp / Facebook -->
@@ -14,8 +15,11 @@
   <meta property="og:title" content="Semeadores & Livraria Devocional — Aposento Alto">
   <meta property="og:description" content="Apoio voluntário e instrumentos consagrados para sua vida de oração.">
   <meta property="og:image" content="https://aposentoalto.com.br/images/og_share.jpg">
+  <meta property="og:image:secure_url" content="https://aposentoalto.com.br/images/og_share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Semeadores e Livraria Devocional — Aposento Alto">
 
   <!-- Twitter / X Cards -->
   <meta name="twitter:card" content="summary_large_image">
@@ -33,6 +37,28 @@
   <link rel="apple-touch-icon" href="images/icon-192.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080C18">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "Semeadores & Livraria Devocional — Aposento Alto",
+        "url": "https://aposentoalto.com.br/semeadores.html",
+        "description": "Apoio voluntário via Pix e curadoria de Bíblias e livros devocionais cristãos.",
+        "inLanguage": "pt-BR"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://aposentoalto.com.br/" },
+          { "@type": "ListItem", "position": 2, "name": "Semeadores", "item": "https://aposentoalto.com.br/semeadores.html" }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -104,7 +130,7 @@
     <section class="section section-loja" id="semeadores">
       <div class="container">
         
-        <!-- CARD DE SEMEADORES / PIX VOLUNTÁRIO -->
+        <!-- CARD DE SEMEADORES / PIX DIRETO E MERCADO PAGO -->
         <div class="pix-semeadores-card reveal-up" id="pix-apoio" style="max-width: 760px; margin: 0 auto 60px;">
           <div class="pix-card-header">
             <span class="badge-pill">✦ APOIO VOLUNTÁRIO ✦</span>
@@ -114,32 +140,123 @@
             </p>
           </div>
 
-          <div class="pix-box" style="margin-top: 24px;">
-            <div class="pix-info-row">
-              <span class="pix-info-label">Chave Pix (CNPJ):</span>
-              <span class="pix-key-val" id="pix-key-text">53.315.364/0001-27</span>
-            </div>
-            <div class="pix-info-row">
-              <span class="pix-info-label">Beneficiário:</span>
-              <span class="pix-info-val">Julio Cesar Cardone</span>
-            </div>
+          <!-- Seletor de forma de contribuição -->
+          <div class="pix-tabs" role="tablist" aria-label="Formas de apoio voluntário">
+            <button type="button" class="pix-tab-btn active" role="tab" aria-selected="true" data-pix-tab="cnpj" onclick="switchPixTab('cnpj', this)">
+              Pix Direto (CNPJ)
+            </button>
+            <button type="button" class="pix-tab-btn" role="tab" aria-selected="false" data-pix-tab="mp" onclick="switchPixTab('mp', this)">
+              Pix QR Code (Mercado Pago)
+            </button>
+          </div>
 
-            <div class="pix-actions" style="margin-top: 18px;">
-              <button class="btn btn-primary btn-glow" id="btn-copy-pix" onclick="copyPixKey()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          <!-- Aba 1: Pix Direto CNPJ (sem taxa, sempre ativo) -->
+          <div class="pix-pane active" id="pix-pane-cnpj" role="tabpanel">
+            <div class="pix-box" style="margin-top: 18px;">
+              <div class="pix-info-row">
+                <span class="pix-info-label">Chave Pix (CNPJ):</span>
+                <span class="pix-key-val" id="pix-key-text">53.315.364/0001-27</span>
+              </div>
+              <div class="pix-info-row">
+                <span class="pix-info-label">Beneficiário:</span>
+                <span class="pix-info-val">Julio Cesar Cardone</span>
+              </div>
+
+              <div class="pix-actions" style="margin-top: 18px;">
+                <button type="button" class="btn btn-primary btn-glow" id="btn-copy-pix" onclick="copyPixKey()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="btn-copy-pix-text">✦ Copiar Chave Pix</span>
+                </button>
+              </div>
+
+              <p class="pix-feedback" id="pix-feedback" style="display:none;"></p>
+            </div>
+          </div>
+
+          <!-- Aba 2: Pix Dinâmico via Mercado Pago (Edge Function segura) -->
+          <div class="pix-pane" id="pix-pane-mp" role="tabpanel">
+            <div class="pix-box" style="margin-top: 18px;">
+              <div id="mp-form-area" class="mp-form-area">
+                <p class="mp-helper">Escolha o valor da sua semente voluntária e gere o QR Code Pix instantâneo via Mercado Pago:</p>
+
+                <div class="mp-amount-grid" role="group" aria-label="Valores sugeridos">
+                  <button type="button" class="mp-amount-btn" onclick="selectMpAmount(10, this)">R$ 10</button>
+                  <button type="button" class="mp-amount-btn active" onclick="selectMpAmount(25, this)">R$ 25</button>
+                  <button type="button" class="mp-amount-btn" onclick="selectMpAmount(50, this)">R$ 50</button>
+                  <button type="button" class="mp-amount-btn" onclick="selectMpAmount(100, this)">R$ 100</button>
+                </div>
+
+                <div class="mp-form-grid">
+                  <div class="mp-field">
+                    <label for="mp-amount-input">Outro valor (R$)</label>
+                    <input type="number" id="mp-amount-input" class="form-input" min="1" step="0.50" value="25" placeholder="25,00">
+                  </div>
+                  <div class="mp-field">
+                    <label for="mp-name-input">Seu nome (opcional)</label>
+                    <input type="text" id="mp-name-input" class="form-input" maxlength="80" placeholder="Ex: Maria">
+                  </div>
+                  <div class="mp-field mp-field-full">
+                    <label for="mp-email-input">Seu e-mail (opcional, para recibo)</label>
+                    <input type="email" id="mp-email-input" class="form-input" maxlength="160" placeholder="seu-email@exemplo.com">
+                  </div>
+                  <div class="mp-field mp-field-full">
+                    <label for="mp-message-input">Motivo de oração ou mensagem (opcional)</label>
+                    <input type="text" id="mp-message-input" class="form-input" maxlength="280" placeholder="Ex: Pela minha família">
+                  </div>
+                </div>
+
+                <div class="pix-actions" style="margin-top: 16px;">
+                  <button type="button" class="btn btn-primary btn-glow" id="btn-mp-generate" onclick="createMpPixDonation()">
+                    ✦ Gerar QR Code Pix
+                  </button>
+                </div>
+
+                <p class="mp-feedback" id="mp-feedback" style="display:none;" role="status"></p>
+                <p class="mp-security-note">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Processado com segurança no servidor via Mercado Pago.
+                </p>
+              </div>
+
+              <!-- Área do QR Code gerado -->
+              <div id="mp-result-area" class="mp-result-area" style="display:none;">
+                <p class="mp-result-title">Oferta de <strong id="mp-result-amount">R$ 25,00</strong></p>
+                <div class="mp-qr-wrap">
+                  <img id="mp-qr-image" alt="QR Code Pix Mercado Pago" width="210" height="210">
+                </div>
+                <textarea id="mp-copy-code" class="mp-copy-code" rows="3" readonly aria-label="Código Pix Copia e Cola"></textarea>
+                <div class="mp-result-actions">
+                  <button type="button" class="btn btn-primary" id="btn-mp-copy-code" onclick="copyMpQrCode()">Copiar Código Pix</button>
+                  <button type="button" class="btn btn-glass" onclick="resetMpCheckout()">Alterar valor</button>
+                </div>
+                <p class="mp-status-text" id="mp-status-text">Aguardando confirmação automática do pagamento...</p>
+              </div>
+
+              <!-- Confirmação de pagamento aprovado -->
+              <div id="mp-success-area" class="mp-success-area" style="display:none;">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2ECC71" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/>
                 </svg>
-                <span id="btn-copy-pix-text">✦ Copiar Chave Pix</span>
-              </button>
+                <h3>Oferta Confirmada — Deus Abençoe!</h3>
+                <p>Sua semente foi recebida com gratidão e ajuda a manter o Aposento Alto gratuito para milhares de irmãos.</p>
+                <button type="button" class="btn btn-outline" onclick="resetMpCheckout()">Realizar outra oferta</button>
+              </div>
             </div>
+          </div>
 
-            <p class="pix-feedback" id="pix-feedback" style="display:none;"></p>
+          <!-- Link opcional de pagamento / assinatura (exibido se mpPaymentLinkUrl for preenchido em script.js) -->
+          <div id="mp-payment-link-wrap" style="display:none; margin-top: 16px;">
+            <a id="mp-payment-link-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
+              Ou apoiar com cartão via Mercado Pago ↗
+            </a>
+          </div>
 
-            <div class="pix-verse" style="margin-top: 22px;">
-              <em>"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</em>
-              <span>(2 Coríntios 9:7)</span>
-            </div>
+          <div class="pix-verse" style="margin: 22px auto 0;">
+            <em>"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</em>
+            <span>(2 Coríntios 9:7)</span>
           </div>
         </div>
 

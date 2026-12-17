@@ -92,7 +92,7 @@ A paleta foi desenhada para remeter a uma noite estrelada de comunhão no cenác
 ### 4.1. Cabeçalho Otimizado (Header Desktop & Mobile)
 - **Design Desktop:** O cabeçalho foi otimizado para evitar qualquer corte ou transbordamento em telas de laptops e desktops intermediários (1024px–1280px com escalas de 125% do Windows):
   - Container expandido para `1320px` com `gap: 16px` e `justify-content: space-between`.
-  - Links de navegação unificados em 5 destinos essenciais: `Início`, `Oração`, `Jornadas`, `Diário`, `Comunidade`.
+  - Links de navegação unificados em 6 destinos essenciais: `Início`, `Oração`, `Jornadas`, `Diário`, `Comunidade`, `Semeadores`.
   - Breakpoints inteligentes: a 1140px oculta o botão redundante e a 980px aciona o menu gaveta lateral elegante.
 - **Ações Rápidas do Cabeçalho:**
   - Badge de Constância: `1 dia com Deus` (abre o modal de ofensiva).
@@ -129,8 +129,9 @@ A paleta foi desenhada para remeter a uma noite estrelada de comunhão no cenác
   - Emblema sagrado do Leão de Judá coroado em halo radiante.
   - Texto do versículo exibido dinamicamente (com dezenas de passagens bíblicas curadas).
 - **Ações do Versículo:**
-  - `Compartilhar` (Web Share API com texto e referência bíblica).
-  - `Gerar Imagem (Card/Story)` (gera imagem nobre em 1080x1920 para Instagram Stories).
+  - `Enviar no WhatsApp` (link direto com UTM `utm_source=whatsapp&utm_medium=versiculo`).
+  - `Compartilhar` (Web Share API com texto, referência bíblica e UTM).
+  - `Card 9:16 (Stories)` (aguarda fontes e brasão, gera imagem 1080x1920 e aciona share nativo no celular ou download).
   - `Novo Versículo` (sorteia nova passagem da categoria selecionada).
 
 ---
@@ -295,8 +296,10 @@ A paleta foi desenhada para remeter a uma noite estrelada de comunhão no cenác
   - **Badge:** `✦ APOIO VOLUNTÁRIO ✦`
   - **Título:** `Semeie no Aposento Alto`
   - **Proposta Ética:** Transparência total. O projeto é 100% gratuito e livre de anúncios invasivos. Quem desejar contribuir voluntariamente pode transferir qualquer valor diretamente.
-  - **Chave Pix Integrada:** CNPJ `53.315.364/0001-27` — **Beneficiário:** `Julio Cesar Cardone` (sem termos de empresa/MEI).
-  - **Recurso Interativo:** Botão `✦ Copiar Chave Pix` com cópia instantânea para a área de transferência do celular/computador e feedback visual animado.
+  - **Apoio Voluntário Duplo (Pix CNPJ + Mercado Pago):**
+    - Aba padrão **Pix Direto (CNPJ)**: chave `53.315.364/0001-27` (Julio Cesar Cardone), cópia instantânea e zero taxa.
+    - Aba **Pix QR Code (Mercado Pago)**: valores sugeridos ou livre, geração de QR Code e Copia e Cola via **Supabase Edge Function** (`supabase/functions/mp-pix` e `mp-webhook`), com polling em tempo real e isolamento multi-projeto (`metadata.project = "aposento-alto"`). A chave `MP_ACCESS_TOKEN` permanece **exclusivamente** nos *secrets* do servidor Supabase, nunca no código público.
+    - Suporte opcional a Link de Pagamento/Assinatura em `APOSENTO_CONFIG.mpPaymentLinkUrl`.
   - **Citação Bíblica:** *"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria." (2 Co 9:7)*.
 - **Vitrine Devocional Recomendada (Modelo Afiliado Amazon — Logística Zero):**
   - **Título:** `Instrumentos para sua Caminhada`
@@ -374,11 +377,11 @@ A paleta foi desenhada para remeter a uma noite estrelada de comunhão no cenác
   - Captura inteligente de canais de aquisição via URL (`utm_source`, `ref`, referrer externo de redes sociais como Instagram, WhatsApp, TikTok e Google).
   - Rastreamento dos principais marcos da jornada: `page_view`, `pix_key_copied`, `amazon_product_click`, `momento_completed`, `prayer_timer_completed`, `verse_shared`, `lead_captured` e `prayer_request_submitted`.
 - **Painel Administrativo Secreto (`painel-interno-aa73.html`):**
-  - **Invisibilidade Total:** URL não linkada em nenhum lugar do código público.
-  - **Blindagem contra Robôs:** Bloqueio mandatório em `robots.txt` (`Disallow: /painel-interno-aa73.html`) e meta tags `noindex, nofollow, noarchive, nosnippet`.
-  - **Autenticação Criptográfica Segura:** Senha verificada por hash SHA-256 via Web Crypto API nativa do navegador (o código não armazena a senha legível em texto limpo).
-  - **Proteção Anti-Brute-Force:** Bloqueio automático de 15 minutos em caso de 5 tentativas consecutivas incorretas.
-  - **Visão Executiva em Tempo Real:** Indicadores de visitas, volume de orações, versículos compartilhados, apoio financeiro, livros clicados, e-mails capturados e feed ao vivo de eventos do banco de dados.
+  - **Invisibilidade:** URL não linkada em nenhuma página pública e bloqueada em `robots.txt` + meta tags `noindex, nofollow, noarchive, nosnippet`.
+  - **Autenticação Segura via Supabase Auth + RLS:** Nenhuma senha é armazenada no código ou em query strings. O acesso exige sessão autenticada de um administrador listado em `public.admin_users` (veja [CONFIGURACAO_POS_DEPLOY.md](CONFIGURACAO_POS_DEPLOY.md)).
+  - **Segurança contra XSS & CSV Injection:** Todo conteúdo dinâmico exibido no painel passa por `escapeHtml()` e a exportação CSV sanitiza fórmulas.
+  - **Visão Executiva & Crescimento Orgânico:** Visitantes únicos, compartilhamentos (`verse_shared`, `verse_card_generated`, `jornada_shared`), cópias do Pix CNPJ, doações confirmadas do Mercado Pago (`doacoes_semeadores`), cliques na Amazon, momentos/timers, leads da *Palavra da Manhã* e **Gerador de Links Orgânicos (UTM)** integrado.
+  - **Rastreamento de Origens:** Suporta `utm_source`, `ref`, `utm_campaign`, `utm_medium` e classificação automática de referrers orgânicos (WhatsApp, Instagram, TikTok, Facebook, YouTube, Telegram, Google).
 
 ---
 

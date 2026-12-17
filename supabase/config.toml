@@ -1,0 +1,9 @@
+# Supabase configuration for Aposento Alto Edge Functions
+# Note: mp-pix is called by public visitors on semeadores.html and
+# mp-webhook is called by Mercado Pago servers (HMAC verified via x-signature).
+
+[functions.mp-pix]
+verify_jwt = false
+
+[functions.mp-webhook]
+verify_jwt = false
