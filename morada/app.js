@@ -42,7 +42,11 @@ function getShareUrl(source = 'compartilhar', medium = 'reflexao') {
   return u.toString();
 }
 
-/* ── 1. SELETOR ARQUITETÔNICO 4×2 + FAIXA CRISTÃ ── */
+/* ── 1. SELETOR FOTOGRÁFICO 4×2 + FAIXA CRISTÃ ── */
+function getTraditionPhoto(t) {
+  return t.redirectUrl ? '../images/hero_sunrise_mountains.jpg' : `images/${t.id}.jpg`;
+}
+
 function renderChooserGrid() {
   const grid = document.getElementById('tradition-grid');
   const stripSlot = document.getElementById('christian-strip-slot');
@@ -52,17 +56,21 @@ function renderChooserGrid() {
   if (grid) {
     grid.innerHTML = nativeList.map((t, idx) => {
       const num = String(idx + 1).padStart(2, '0');
+      const photo = getTraditionPhoto(t);
       return `
         <button type="button" class="tradition-cell"
-          style="--t-bg:${t.theme.bg}; --t-accent:${t.theme.accentLight || t.theme.accent};"
+          style="--t-accent:${t.theme.accentLight || t.theme.accent};"
           onclick="selectTradition('${t.id}')">
-          <div class="tradition-cell-top">
-            <span class="tradition-index">${num}</span>
-            <span class="tradition-cell-icon">${t.svg}</span>
+          <img class="tradition-cell-bg" src="${photo}" alt="" loading="eager">
+          <div class="tradition-cell-content">
+            <div class="tradition-cell-top">
+              <span class="tradition-index">${num}</span>
+              <span class="tradition-cell-icon">${t.svg}</span>
+            </div>
+            <div class="tradition-cell-name">${escapeHtml(t.name)}</div>
+            <div class="tradition-cell-sub">${escapeHtml(t.subtitle)}</div>
+            <span class="tradition-cell-enter">Entrar →</span>
           </div>
-          <div class="tradition-cell-name">${escapeHtml(t.name)}</div>
-          <div class="tradition-cell-sub">${escapeHtml(t.subtitle)}</div>
-          <span class="tradition-cell-enter">Entrar →</span>
         </button>
       `;
     }).join('');
@@ -71,6 +79,7 @@ function renderChooserGrid() {
   if (stripSlot && christian) {
     stripSlot.innerHTML = `
       <a class="christian-strip" href="${escapeHtml(christian.redirectUrl)}">
+        <img class="christian-strip-bg" src="../images/hero_sunrise_mountains.jpg" alt="" loading="eager">
         <div class="christian-strip-left">
           <span class="christian-strip-icon">${christian.svg}</span>
           <div>
@@ -83,6 +92,10 @@ function renderChooserGrid() {
     `;
   }
 }
+
+window.addEventListener('scroll', () => {
+  document.getElementById('site-header')?.classList.toggle('scrolled', window.scrollY > 36);
+});
 
 function openChooser() {
   const ov = document.getElementById('chooser-overlay');
@@ -177,9 +190,17 @@ function applyTradition(t) {
   setText('wall-title', t.terms.wallTitle);
   setText('wall-subtitle', t.terms.wallSubtitle);
 
+  // Atualizar fotografia de herói e banners das salas internas
+  const photoUrl = getTraditionPhoto(t);
+  const heroBg = document.getElementById('hero-bg-img');
+  if (heroBg) heroBg.src = photoUrl;
+  document.querySelectorAll('img[data-trad-bg]').forEach((img) => {
+    img.src = photoUrl;
+  });
+
   // View Apoiar
   setText('support-title', t.terms.supportTitle);
-  setText('support-verse', `"${t.terms.supportVerse}"`);
+  setText('support-verse', `\u201C${t.terms.supportVerse.normalize('NFC')}\u201D`);
   setText('support-ref', t.terms.supportRef);
 
   // Guided modal labels
@@ -308,7 +329,15 @@ async function generateStoryCard() {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready.catch(() => {});
     }
-    const emblemImg = await loadSvgAsImage(t.svg, t.theme.accentLight);
+    const [emblemImg, bgPhoto] = await Promise.all([
+      loadSvgAsImage(t.svg, t.theme.accentLight),
+      new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im.naturalWidth > 0 ? im : null);
+        im.onerror = () => resolve(null);
+        im.src = getTraditionPhoto(t);
+      })
+    ]);
 
     const W = 1080, H = 1920;
     const canvas = document.createElement('canvas');
@@ -316,23 +345,37 @@ async function generateStoryCard() {
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Museum-print matte canvas matching tradition
+    // Full-bleed photograph (cover crop)
     ctx.fillStyle = t.theme.bg;
     ctx.fillRect(0, 0, W, H);
-
-    // Subtle paper grain texture
-    ctx.fillStyle = 'rgba(255,255,255,0.018)';
-    for (let i = 0; i < 4000; i++) {
-      const gx = (i * 271) % W;
-      const gy = (i * 617) % H;
-      ctx.fillRect(gx, gy, 2, 2);
+    if (bgPhoto) {
+      const targetRatio = W / H;
+      const imgRatio = bgPhoto.width / bgPhoto.height;
+      let sw = bgPhoto.width, sh = bgPhoto.height, sx = 0, sy = 0;
+      if (imgRatio > targetRatio) {
+        sw = bgPhoto.height * targetRatio;
+        sx = (bgPhoto.width - sw) / 2;
+      } else {
+        sh = bgPhoto.width / targetRatio;
+        sy = (bgPhoto.height - sh) / 2;
+      }
+      ctx.drawImage(bgPhoto, sx, sy, sw, sh, 0, 0, W, H);
     }
 
-    // Crisp hairline border frame (no neon glow)
-    ctx.strokeStyle = `rgba(${t.theme.accentRgb}, 0.45)`;
+    // Editorial dark vignette scrim so text stays crystal clear while photo glows
+    const scrim = ctx.createLinearGradient(0, 0, 0, H);
+    scrim.addColorStop(0, 'rgba(8, 10, 14, 0.52)');
+    scrim.addColorStop(0.35, 'rgba(8, 10, 14, 0.58)');
+    scrim.addColorStop(0.7, 'rgba(8, 10, 14, 0.74)');
+    scrim.addColorStop(1, 'rgba(8, 10, 14, 0.9)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, W, H);
+
+    // Crisp hairline border frame
+    ctx.strokeStyle = `rgba(${t.theme.accentRgb}, 0.55)`;
     ctx.lineWidth = 2;
     ctx.strokeRect(84, 84, W - 168, H - 168);
-    ctx.strokeStyle = `rgba(242, 238, 230, 0.14)`;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.lineWidth = 1;
     ctx.strokeRect(104, 104, W - 208, H - 208);
 
