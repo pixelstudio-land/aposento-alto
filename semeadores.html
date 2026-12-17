@@ -180,19 +180,19 @@
           <div class="pix-pane" id="pix-pane-mp" role="tabpanel">
             <div class="pix-box" style="margin-top: 18px;">
               <div id="mp-form-area" class="mp-form-area">
-                <p class="mp-helper">Escolha o valor da sua semente voluntária e gere o QR Code Pix instantâneo via Mercado Pago:</p>
+                <p class="mp-helper">Escolha um valor abaixo ou digite o valor que você deseja doar para ajudar a manter o site online:</p>
 
                 <div class="mp-amount-grid" role="group" aria-label="Valores sugeridos">
-                  <button type="button" class="mp-amount-btn" onclick="selectMpAmount(10, this)">R$ 10</button>
-                  <button type="button" class="mp-amount-btn active" onclick="selectMpAmount(25, this)">R$ 25</button>
-                  <button type="button" class="mp-amount-btn" onclick="selectMpAmount(50, this)">R$ 50</button>
-                  <button type="button" class="mp-amount-btn" onclick="selectMpAmount(100, this)">R$ 100</button>
+                  <button type="button" class="mp-amount-btn" data-amount="1" onclick="selectMpAmount(1, this)">R$ 1</button>
+                  <button type="button" class="mp-amount-btn active" data-amount="5" onclick="selectMpAmount(5, this)">R$ 5</button>
+                  <button type="button" class="mp-amount-btn" data-amount="10" onclick="selectMpAmount(10, this)">R$ 10</button>
+                  <button type="button" class="mp-amount-btn" data-amount="20" onclick="selectMpAmount(20, this)">R$ 20</button>
                 </div>
 
                 <div class="mp-form-grid">
                   <div class="mp-field">
-                    <label for="mp-amount-input">Outro valor (R$)</label>
-                    <input type="number" id="mp-amount-input" class="form-input" min="1" step="0.50" value="25" placeholder="25,00">
+                    <label for="mp-amount-input">Ou digite outro valor (R$)</label>
+                    <input type="number" id="mp-amount-input" class="form-input" min="1" step="0.50" value="5" placeholder="5,00" oninput="syncMpAmountHighlight(this.value)">
                   </div>
                   <div class="mp-field">
                     <label for="mp-name-input">Seu nome (opcional)</label>
@@ -223,7 +223,7 @@
 
               <!-- Área do QR Code gerado -->
               <div id="mp-result-area" class="mp-result-area" style="display:none;">
-                <p class="mp-result-title">Oferta de <strong id="mp-result-amount">R$ 25,00</strong></p>
+                <p class="mp-result-title">Oferta de <strong id="mp-result-amount">R$ 5,00</strong></p>
                 <div class="mp-qr-wrap">
                   <img id="mp-qr-image" alt="QR Code Pix Mercado Pago" width="210" height="210">
                 </div>

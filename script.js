@@ -2606,6 +2606,14 @@ function selectMpAmount(value, btn) {
   if (input) input.value = String(value);
 }
 
+function syncMpAmountHighlight(rawValue) {
+  const num = Number(String(rawValue || '').replace(',', '.'));
+  document.querySelectorAll('.mp-amount-btn').forEach((b) => {
+    const preset = Number(b.getAttribute('data-amount'));
+    b.classList.toggle('active', Number.isFinite(num) && preset === num);
+  });
+}
+
 function setMpFeedback(message, type = 'info') {
   const el = document.getElementById('mp-feedback');
   if (!el) return;

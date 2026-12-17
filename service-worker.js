@@ -1,5 +1,5 @@
 // Aposento Alto — Service Worker (PWA Offline Shell)
-const CACHE_NAME = 'aposento-alto-v2.1';
+const CACHE_NAME = 'aposento-alto-v2.2';
 
 const STATIC_ASSETS = [
   './',
