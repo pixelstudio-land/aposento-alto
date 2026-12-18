@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morada-da-paz-v3.1';
+const CACHE_NAME = 'morada-da-paz-v4.0';
 const ASSETS = [
   './',
   './index.html',

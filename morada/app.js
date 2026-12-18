@@ -190,12 +190,13 @@ function applyTradition(t) {
   setText('wall-title', t.terms.wallTitle);
   setText('wall-subtitle', t.terms.wallSubtitle);
 
-  // Atualizar fotografia de herói e banners das salas internas
+  // Atualizar fotografia icônica de herói e banner complementar nas salas internas
   const photoUrl = getTraditionPhoto(t);
+  const bannerUrl = t.redirectUrl ? photoUrl : `images/banners/${t.id}.jpg`;
   const heroBg = document.getElementById('hero-bg-img');
   if (heroBg) heroBg.src = photoUrl;
   document.querySelectorAll('img[data-trad-bg]').forEach((img) => {
-    img.src = photoUrl;
+    img.src = bannerUrl;
   });
 
   // View Apoiar
